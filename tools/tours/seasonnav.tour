@@ -1,0 +1,13 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+click 78 230
+wait 2
+shot comm
+click 78 257
+wait 2
+shot coach
+click 78 284
+wait 2
+shot stats

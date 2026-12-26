@@ -1,0 +1,10 @@
+# A whole exhibition match (three periods) with a test pad, which presses A every 15 s so the
+# intermission menus continue. After the match the front end must come back (shot after).
+nav 1000
+pad DLEFT 0 0 0.6
+wait 2
+padscript pad-fullgame.padscript
+click 740 525
+wait 5
+shot after
+top 'screen after the match: '+System.GUI.CurrentScreen

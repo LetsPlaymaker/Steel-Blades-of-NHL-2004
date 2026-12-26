@@ -1,0 +1,10 @@
+wait 20
+nav 1004
+wait 2
+js drpAction.Selected=0; joinState.Detail="127.0.0.1"; JoinGame(); "joining"
+wait 10
+shot join1
+wait 40
+shot join2
+wait 50
+shot join3

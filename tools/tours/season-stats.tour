@@ -1,0 +1,36 @@
+# Season statistics: a fresh season, simulate one week twice, then the scoring leaders and the standings
+# must show points and games played (run with a fresh STEELBLADES_PROBE_DOCUMENTS folder).
+nav 1001
+click 373 488
+wait 4
+js leagueName.value='Stats '+(new Date().getTime()%100000)
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+click 727 488
+wait 12
+shot central
+js 'before: '+playerGrid.GetCellDataFromLayer(0,1,0)+' GP '+playerGrid.GetCellDataFromLayer(0,3,0)+' P '+playerGrid.GetCellDataFromLayer(0,6,0)
+click 742 490
+wait 25
+click 742 490
+wait 25
+shot simulated
+nav 1140
+wait 4
+shot playerstats
+js var g=oRosterGridCtrl,r=[];for(var y=0;y<3;y++){var c=[];for(var x=0;x<10;x++)c.push(g.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};'stats: '+r.join(' / ')
+nav 1001
+wait 3
+click 380 157
+click 500 488
+wait 10
+nav 1140
+wait 4
+shot reloadstats
+js var g=oRosterGridCtrl,r=[];for(var y=0;y<3;y++){var c=[];for(var x=0;x<10;x++)c.push(g.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};'after reload: '+r.join(' / ')

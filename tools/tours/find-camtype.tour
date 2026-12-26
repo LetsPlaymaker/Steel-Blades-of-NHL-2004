@@ -1,0 +1,10 @@
+# Finds where the game keeps the camera setting: changed dwords in the static data for 1 -> 4 -> 2.
+nav 1124
+wait 3
+js oGameData.CameraType=1; 'camera '+oGameData.CameraType
+memsnap
+js oGameData.CameraType=4; 'camera '+oGameData.CameraType
+memdiff
+memsnap
+js oGameData.CameraType=2; 'camera '+oGameData.CameraType
+memdiff

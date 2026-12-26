@@ -1,0 +1,18 @@
+# Finds the camera setting (1 -> 4 -> 2 -> 3), then logs who writes it and who reads it at match start.
+nav 1124
+wait 3
+js oGameData.CameraType=1; 'camera '+oGameData.CameraType
+memscan 1
+js oGameData.CameraType=4; 'camera '+oGameData.CameraType
+memscan 4
+js oGameData.CameraType=2; 'camera '+oGameData.CameraType
+memscan 2
+js oGameData.CameraType=3; 'camera '+oGameData.CameraType
+memscan 3
+watch scan
+js oGameData.CameraType=4; 'camera '+oGameData.CameraType
+nav 1000
+wait 4
+watch scan rw
+click 740 525
+wait 50

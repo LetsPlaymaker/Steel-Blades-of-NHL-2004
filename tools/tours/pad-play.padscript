@@ -1,0 +1,11 @@
+# seconds after the match was started: pad spec (buttons, left stick x y, hold seconds)
+50 - 1 0 4
+56 - 0 1 3
+62 START 0 0 0.3
+66 DDOWN 0 0 0.2
+68 DDOWN 0 0 0.2
+70 - 0 -1 0.3
+73 DUP 0 0 0.2
+75 DUP 0 0 0.2
+77 - 0 1 0.3
+80 A 0 0 0.2

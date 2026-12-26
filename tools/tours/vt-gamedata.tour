@@ -1,0 +1,3 @@
+# Logs the vtable of the game-data COM object (oGameData) to find the code behind its properties.
+vtbl window.external.GameInterface.LeagueServerInterface.LeagueDispatch.ProviderInterface.GameDataInterface
+wait 2

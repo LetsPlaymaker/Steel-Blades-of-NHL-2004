@@ -1,0 +1,8 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1113
+wait 2
+shot rosters
+nav 1200

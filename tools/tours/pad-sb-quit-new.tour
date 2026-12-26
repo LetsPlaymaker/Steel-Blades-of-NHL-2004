@@ -1,0 +1,15 @@
+# Steel Blades: quit a match from the pause menu, back in the main menu start a new match
+# (player report: the old match's last frame shows for a moment, then the game crashed).
+nav 1000
+wait 4
+pad DLEFT 0 0 0.6
+wait 2
+padscript pad-sb-quit-new.padscript
+click 740 525
+wait 8
+shot back
+top 'screen after quitting: '+System.GUI.CurrentScreen
+nav 1000
+wait 4
+click 740 525
+wait 80

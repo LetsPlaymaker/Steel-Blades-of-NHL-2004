@@ -1,0 +1,5 @@
+# Camera types the game offers (the options page hides the last two).
+nav 1124
+wait 4
+js 'cameras: '+oGameManager.GetCameraTypeList()+' | current '+oGameData.CameraType
+shot options

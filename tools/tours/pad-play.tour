@@ -1,0 +1,8 @@
+# Gamepad bridge in a match (STEELBLADES_TESTPAD=1): the pad joins a team on the game setup
+# screen, the match starts, pad-play.padscript steers and pauses (needs STEELBLADES_CAPTURE_FRAMES).
+nav 1000
+pad DLEFT 0 0 0.6
+wait 2
+js var c=new ControlSetObject();oGameData.GetSlotControllers(c);var r=[];for(var t in {home:1,away:1})for(var i=0;i<6;i++){var n=c[t+"Slot"+i+"Name"];if(n)r.push(t+i+"="+n+"/"+c[t+"Slot"+i+"Control"]);}  'joined '+r.join(' ')
+padscript pad-play.padscript
+click 740 525

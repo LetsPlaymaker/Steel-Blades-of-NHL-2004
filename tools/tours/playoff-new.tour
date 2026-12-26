@@ -1,0 +1,16 @@
+# Playoffs: create a new competition like a player (New, rules, teams) and reach its central screen.
+nav 1002
+wait 3
+shot list
+click 373 488
+wait 4
+js leagueName.value='Test '+(new Date().getTime()%100000)
+shot rules
+click 671 481
+wait 4
+shot teams
+js teamsGrid.SelectedRow=0; onTeamSelect(0,0); SetTeamControl(0); 'human teams '+oLeagueCreate.NumHumanTeams
+wait 1
+click 727 488
+wait 12
+shot central

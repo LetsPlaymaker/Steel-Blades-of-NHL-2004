@@ -1,0 +1,26 @@
+nav 1008
+wait 3
+shot list
+click 380 130
+wait 1
+js 'league '+oLeagueServer.GetLocalSelectedLeagueID()
+click 499 477
+wait 15
+js if(!window.__dc){window.__dc=1;setInterval(function(){var d=System.GUI.dialog,a=d.document.all;if(d.isOn()){var b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:((a.btn1&&a.btn1.style.display!='none')?a.btn1:null);if(b)b.btnEvent();}},1000);} 'dc'
+wait 3
+js 'date '+oManagerInterface.CurrentYear+'-'+oManagerInterface.CurrentMonth+'-'+oManagerInterface.CurrentDay+' view '+nYearView+'/'+nMonthView+' team '+oGMManagerInterface.UserTeam
+shot loaded
+js nCurrentDay=Math.min(oManagerInterface.CurrentDay+6,28); bDaySelected=true; simToDate(); 'advance to '+nCurrentDay
+wait 30
+js 'date '+oManagerInterface.CurrentYear+'-'+oManagerInterface.CurrentMonth+'-'+oManagerInterface.CurrentDay+' view '+nYearView+'/'+nMonthView+' team '+oGMManagerInterface.UserTeam
+nav 1008
+wait 3
+click 380 130
+wait 1
+js 'league '+oLeagueServer.GetLocalSelectedLeagueID()
+click 499 477
+wait 15
+js if(!window.__dc){window.__dc=1;setInterval(function(){var d=System.GUI.dialog,a=d.document.all;if(d.isOn()){var b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:((a.btn1&&a.btn1.style.display!='none')?a.btn1:null);if(b)b.btnEvent();}},1000);} 'dc'
+wait 3
+js 'date '+oManagerInterface.CurrentYear+'-'+oManagerInterface.CurrentMonth+'-'+oManagerInterface.CurrentDay+' view '+nYearView+'/'+nMonthView+' team '+oGMManagerInterface.UserTeam
+shot reloaded

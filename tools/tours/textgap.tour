@@ -1,0 +1,11 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+shot base
+js var n=0; for (var i=0;i<document.all.length;i++){ var e=document.all[i]; if (e.currentStyle && e.currentStyle.letterSpacing!='normal'){ e.style.letterSpacing='normal'; n++; } } n
+wait 2
+shot nospacing
+js var n=0; for (var i=0;i<document.all.length;i++){ var e=document.all[i]; if (e.currentStyle && /verdana/i.test(e.currentStyle.fontFamily)){ e.style.fontFamily='Tahoma'; n++; } } n
+wait 2
+shot tahoma

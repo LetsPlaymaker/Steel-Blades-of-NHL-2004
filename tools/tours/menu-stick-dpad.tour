@@ -1,0 +1,15 @@
+# Menus with the pad (STEELBLADES_TESTPAD=1): the left stick only moves the pointer, the game does not
+# see it (no team change on game setup); the D-pad goes to the game as its stick (joins a team).
+nav 1000
+pad - -1 0 0.6
+wait 2
+js var c=new ControlSetObject();oGameData.GetSlotControllers(c);var r=[];for(var t in {home:1,away:1})for(var i=0;i<6;i++){var n=c[t+"Slot"+i+"Name"];if(n)r.push(t+i+"="+n+"/"+c[t+"Slot"+i+"Control"]);}  'joined '+r.join(' ')
+pad - 1 0 0.6
+wait 2
+js var c=new ControlSetObject();oGameData.GetSlotControllers(c);var r=[];for(var t in {home:1,away:1})for(var i=0;i<6;i++){var n=c[t+"Slot"+i+"Name"];if(n)r.push(t+i+"="+n+"/"+c[t+"Slot"+i+"Control"]);}  'joined '+r.join(' ')
+pad DLEFT 0 0 0.6
+wait 2
+js var c=new ControlSetObject();oGameData.GetSlotControllers(c);var r=[];for(var t in {home:1,away:1})for(var i=0;i<6;i++){var n=c[t+"Slot"+i+"Name"];if(n)r.push(t+i+"="+n+"/"+c[t+"Slot"+i+"Control"]);}  'joined '+r.join(' ')
+pad DRIGHT 0 0 0.6
+wait 2
+js var c=new ControlSetObject();oGameData.GetSlotControllers(c);var r=[];for(var t in {home:1,away:1})for(var i=0;i<6;i++){var n=c[t+"Slot"+i+"Name"];if(n)r.push(t+i+"="+n+"/"+c[t+"Slot"+i+"Control"]);}  'joined '+r.join(' ')

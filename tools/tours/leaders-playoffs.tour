@@ -1,0 +1,104 @@
+# Scoring leaders on a loaded season save (run with STEELBLADES_PROBE_DOCUMENTS pointing at the save).
+nav 1001
+wait 3
+click 380 157
+click 500 488
+wait 10
+js 'playoffs '+oManagerFace.IsInPlayoffs()+' post complete '+oManagerFace.IsPostSeasonComplete()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 1 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 2 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 3 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 4 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 5 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 6 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 7 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 8 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 9 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 10 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 11 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 12 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 13 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 14 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 15 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 1
+click 742 490
+wait 14
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+js 'step 16 '+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' playoffs '+oManagerFace.IsInPlayoffs()+' | '+(function(){drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};return r.join(' / ')})()
+shot end

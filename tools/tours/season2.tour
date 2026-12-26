@@ -1,0 +1,22 @@
+nav 1001
+click 373 488
+wait 3
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+js oLeagueCreate.NumHumanTeams
+js oLeagueCreate.CreateLeague()
+wait 3
+js oLeagueCreate.SaveCreatedLeague()
+wait 3
+top System.GUI.dialog.hide()
+js oLeague.State = LST_LOADED
+wait 2
+js GotoFranchiseCentral()
+wait 12
+shot central

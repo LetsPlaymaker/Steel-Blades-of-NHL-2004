@@ -1,0 +1,8 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+click 740 525
+wait 6
+click 740 525
+wait 1

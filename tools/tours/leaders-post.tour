@@ -1,0 +1,9 @@
+# Scoring leaders on a loaded season save (run with STEELBLADES_PROBE_DOCUMENTS pointing at the save).
+nav 1001
+wait 3
+click 380 157
+click 500 488
+wait 10
+js 'playoffs '+oManagerFace.IsInPlayoffs()+' post complete '+oManagerFace.IsPostSeasonComplete()
+js drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<5;y++){var c=[];for(var x=0;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};'leaders shown: '+r.join(' / ')
+shot leaders

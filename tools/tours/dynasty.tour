@@ -1,0 +1,35 @@
+nav 1008
+wait 3
+click 373 477
+wait 4
+js dynastyName.value='Test '+(new Date().getTime()%100000); changeLeagueName(); dynastyName.value
+click 672 481
+wait 4
+js gmFirstName.value='J\u00fcrgen'; ChangeGMFirstName(); gmLastName.value='M\u00fcller'; ChangeGMLastName(); oGMCreateInterface.FirstName.charCodeAt(1)
+click 728 481
+wait 5
+click 728 481
+wait 15
+shot dyncentral
+nav 1120
+nav 8893
+nav 1900
+nav 1901
+nav 1902
+nav 1903
+nav 1905
+nav 1907
+nav 1906
+nav 1111
+nav 1114
+nav 1110
+nav 1890
+nav 1908
+nav 8892
+nav 1113
+nav 1211
+nav 1141
+nav 1140
+nav 1214
+nav 1215
+nav 1867

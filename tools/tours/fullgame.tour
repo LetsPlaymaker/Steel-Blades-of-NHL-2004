@@ -1,0 +1,37 @@
+nav 1001
+click 373 488
+wait 4
+js leagueName.value='Test '+(new Date().getTime()%100000)
+click 466 221
+wait 0.5
+click 466 221
+wait 0.5
+click 466 221
+wait 0.5
+click 466 221
+wait 1
+shot rules
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+click 727 488
+wait 12
+click 740 525
+wait 6
+click 740 525
+wait 30
+shot ingame
+wait 300
+shot mid
+wait 400
+shot after1
+wait 20
+shot after2
+shot final
+wait 30
+shot final2

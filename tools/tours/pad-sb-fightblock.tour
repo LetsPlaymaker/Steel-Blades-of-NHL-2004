@@ -1,0 +1,9 @@
+# Steel Blades fight with a test pad (needs STEELBLADES_FORCEFIGHT=1): the pad joins a team and
+# holds the block button.
+nav 1000
+wait 4
+pad DLEFT 0 0 0.6
+wait 2
+padscript pad-sb-fightblock.padscript
+click 740 525
+wait 170

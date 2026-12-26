@@ -1,0 +1,399 @@
+<Window x:Class="SteelBlades.Launcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:SteelBlades.Launcher"
+        Title="Steel Blades – NHL 2004" Width="1180" Height="720" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="#060B14" FontFamily="Segoe UI" FontSize="14"
+        TextElement.Foreground="{StaticResource Steel}" Foreground="{StaticResource Steel}">
+
+    <Grid x:Name="Root">
+        <Image Source="Assets/ice.jpg" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Rectangle>
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#B3050A12" Offset="0" />
+                    <GradientStop Color="#59050A12" Offset="0.5" />
+                    <GradientStop Color="#33050A12" Offset="1" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+        <Rectangle>
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#80050A12" Offset="0" />
+                    <GradientStop Color="#00050A12" Offset="0.55" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+    <Viewbox Stretch="Uniform">
+    <Grid Width="1180" Height="720" Margin="36,28,36,20" TextElement.Foreground="{StaticResource Steel}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: title left, language flags right -->
+        <Grid Grid.Row="0" Margin="0,0,0,22">
+            <StackPanel>
+                <TextBlock Text="STEEL BLADES" FontSize="40" FontWeight="Black" Foreground="#EAF2FA">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#8EC5F0" BlurRadius="18" ShadowDepth="0" Opacity="0.35" />
+                    </TextBlock.Effect>
+                </TextBlock>
+                <TextBlock Text="{l:T De='NHL 2004 für moderne Windows-PCs', En='NHL 2004 for modern Windows PCs'}" Foreground="{StaticResource Muted}" FontSize="15" Margin="2,2,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0">
+                <Button x:Name="FlagDe" Style="{StaticResource FlagButton}" ToolTip="Deutsch" Click="FlagDe_Click">
+                    <Grid Width="42" Height="26">
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="0" Fill="#000000" />
+                        <Rectangle Grid.Row="1" Fill="#DD0000" />
+                        <Rectangle Grid.Row="2" Fill="#FFCE00" />
+                    </Grid>
+                </Button>
+                <Button x:Name="FlagEn" Style="{StaticResource FlagButton}" ToolTip="English" Margin="10,0,0,0" Click="FlagEn_Click">
+                    <!-- Union Jack, drawn at 60×30 and scaled -->
+                    <Viewbox Width="42" Height="26" Stretch="Fill">
+                        <Canvas Width="60" Height="30" ClipToBounds="True">
+                            <Rectangle Width="60" Height="30" Fill="#012169" />
+                            <Line X1="0" Y1="0" X2="60" Y2="30" Stroke="White" StrokeThickness="6" />
+                            <Line X1="60" Y1="0" X2="0" Y2="30" Stroke="White" StrokeThickness="6" />
+                            <Line X1="0" Y1="0" X2="60" Y2="30" Stroke="#C8102E" StrokeThickness="2" />
+                            <Line X1="60" Y1="0" X2="0" Y2="30" Stroke="#C8102E" StrokeThickness="2" />
+                            <Rectangle Canvas.Left="25" Width="10" Height="30" Fill="White" />
+                            <Rectangle Canvas.Top="10" Width="60" Height="10" Fill="White" />
+                            <Rectangle Canvas.Left="27" Width="6" Height="30" Fill="#C8102E" />
+                            <Rectangle Canvas.Top="12" Width="60" Height="6" Fill="#C8102E" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main area -->
+        <Grid Grid.Row="1" x:Name="MainArea">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="360" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <!-- The two games: compact cards -->
+                <Grid x:Name="GameCards">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="18" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Classic -->
+                    <Border Grid.Row="0" Style="{StaticResource Card}" Padding="26,20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="220" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <Border Width="64" Height="4" Background="{StaticResource Ice}" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,12" />
+                                <TextBlock Text="NHL 04 Classic" FontSize="28" FontWeight="Bold" Foreground="#EAF2FA" />
+                                <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="20" Margin="0,6,0,0" Foreground="{StaticResource Steel}"
+                                           Text="{l:T De='Das Original von 2003 für heutige PCs: Vollbild bis 4K, Breitbild, 60 fps, Xbox-Controller, reparierte Menüs.', En='The 2003 original on current PCs: fullscreen up to 4K, widescreen, 60 fps, Xbox controllers, repaired menus.'}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Border Background="#16263E" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Freundschaftsspiel', En='Exhibition'}" FontSize="12" /></Border>
+                                    <Border Background="#16263E" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Saison', En='Season'}" FontSize="12" /></Border>
+                                    <Border Background="#16263E" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="Dynasty" FontSize="12" /></Border>
+                                    <Border Background="#16263E" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Playoffs &amp; Turniere', En='Playoffs &amp; tournaments'}" FontSize="12" /></Border>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Ellipse x:Name="ClassicDot" Width="9" Height="9" Fill="{StaticResource Good}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="ClassicState" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="200" />
+                                </StackPanel>
+                                <Button x:Name="PlayClassic" Content="{l:T De='SPIELEN', En='PLAY'}" Style="{StaticResource PlayButton}" Click="PlayClassic_Click" />
+                                <Button Content="Advanced …" Style="{StaticResource FlatButton}" Margin="0,8,0,0" Click="ClassicAdvanced_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Steel Blades -->
+                    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="26,20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="220" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <Border Width="64" Height="4" Background="{StaticResource Blood}" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,12" />
+                                <TextBlock Text="Steel Blades of NHL 04" FontSize="28" FontWeight="Bold" Foreground="#EAF2FA" />
+                                <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="20" Margin="0,6,0,0" Foreground="{StaticResource Steel}"
+                                           Text="{l:T De='Arcade-Eishockey im Stil von Blades of Steel: Seitenansicht mit Kameradrehung zu jedem Drittel, Schüsse auf den wandernden Pfeil, Faustkämpfe mit Energiebalken.', En='Arcade hockey in the style of Blades of Steel: a side view that turns at every period, shots on the moving arrow, fist fights with energy meters.'}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Seitenansicht', En='Side view'}" FontSize="12" /></Border>
+                                    <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Schuss-Pfeil', En='Shot arrow'}" FontSize="12" /></Border>
+                                    <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Ansager', En='Announcer'}" FontSize="12" /></Border>
+                                    <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Kämpfe', En='Fights'}" FontSize="12" /></Border>
+                                    <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Arcade-Tempo', En='Arcade tempo'}" FontSize="12" /></Border>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Ellipse x:Name="SteelBladesDot" Width="9" Height="9" Fill="{StaticResource Good}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="SteelBladesState" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="200" />
+                                </StackPanel>
+                                <Button x:Name="PlaySteelBlades" Content="{l:T De='SPIELEN', En='PLAY'}" Style="{StaticResource PlayButton}" Click="PlaySteelBlades_Click" />
+                                <Button Content="Advanced …" Style="{StaticResource FlatButton}" Margin="0,8,0,0" Click="SteelBladesAdvanced_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Advanced: Classic -->
+                <Border x:Name="ClassicAdvanced" Style="{StaticResource Card}" Padding="30,24" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="NHL 04 Classic · Advanced" FontSize="26" FontWeight="Bold" Foreground="#EAF2FA" />
+                            <TextBlock Text="{l:T De='Classic bleibt das Original. Bild und Steuerung stellst du rechts ein; sie gelten für beide Spiele.', En='Classic stays the original. Picture and controls are set on the right; they apply to both games.'}" TextWrapping="Wrap"
+                                       Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <Grid Grid.Row="1" Margin="0,20,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{l:T De='Bild', En='Picture'}" Foreground="{StaticResource Muted}" Margin="0,0,18,8" />
+                            <TextBlock x:Name="SummaryDisplay" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Text="{l:T De='Steuerung', En='Controls'}" Foreground="{StaticResource Muted}" Margin="0,0,18,8" />
+                            <TextBlock x:Name="SummaryInput" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Text="{l:T De='Spielstände', En='Saved games'}" Foreground="{StaticResource Muted}" Margin="0,0,18,0" />
+                            <TextBlock x:Name="SummarySaves" Grid.Row="2" Grid.Column="1" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid Grid.Row="2">
+                            <Button Content="{l:T De='Zurück', En='Back'}" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="AdvancedBack_Click" />
+                            <Button x:Name="PlayClassicAdv" Content="{l:T De='SPIELEN', En='PLAY'}" Style="{StaticResource PlayButton}" Width="220" HorizontalAlignment="Right" Click="PlayClassic_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Advanced: Steel Blades -->
+                <Border x:Name="SteelBladesAdvanced" Style="{StaticResource Card}" Padding="30,24" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Steel Blades · Advanced" FontSize="26" FontWeight="Bold" Foreground="#EAF2FA" />
+                            <TextBlock Text="{l:T De='Einstellungen nur für Steel Blades. Sie gelten ab dem nächsten Spielstart.', En='Settings for Steel Blades only. They apply from the next start.'}" TextWrapping="Wrap"
+                                       Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <!-- Left: fixed (fits without scrolling); right: the rules scroll on their own -->
+                        <Grid Grid.Row="1" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{l:T De='SCHUSS-PFEIL', En='SHOT ARROW'}" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{l:T De='Farbe', En='Colour'}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,6" />
+                                    <WrapPanel x:Name="ArrowColorPanel" />
+                                    <TextBlock Text="{l:T De='ANZEIGETAFEL', En='SCOREBOARD'}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
+                                    <TextBlock Text="{l:T De='Deckkraft im Spiel (oben links)', En='Opacity in a match (top left)'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="ScoreboardBox" SelectionChanged="SteelBladesSetting_Changed" Width="300" HorizontalAlignment="Left" />
+                                    <TextBlock Text="{l:T De='KAMPF', En='FIGHT'}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
+                                    <TextBlock Text="{l:T De='Kampfkamera', En='Fight camera'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="FightCameraBox" SelectionChanged="SteelBladesSetting_Changed" Width="300" HorizontalAlignment="Left">
+                                        <ComboBoxItem Content="{l:T De='Blades of Steel (Seitensicht)', En='Blades of Steel (side view)'}" />
+                                        <ComboBoxItem Content="{l:T De='NHL 2004 (bewegliche Kamera)', En='NHL 2004 (moving camera)'}" />
+                                    </ComboBox>
+                                    <Grid Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" TextElement.FontSize="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{l:T De='Schlag', En='Punch'}" Foreground="{StaticResource Muted}" Margin="0,0,0,4" />
+                                        <TextBlock Grid.Column="1" Text="{l:T De='A – Kopf · mit Stick unten: Körper', En='A – head · with stick down: body'}" Margin="0,0,0,4" />
+                                        <TextBlock Grid.Row="1" Text="Block" Foreground="{StaticResource Muted}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:T De='B halten – hoch · mit Stick unten: tief', En='Hold B – high · with stick down: low'}" />
+                                    </Grid>
+                                </StackPanel>
+                                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{l:T De='SPIELREGELN', En='RULES'}" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="Tempo" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="TempoBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Wie NHL 2004', En='As in NHL 2004'}" />
+                                        <ComboBoxItem Content="{l:T De='Arcade (schneller, härtere Checks)', En='Arcade (faster, harder checks)'}" />
+                                        <ComboBoxItem Content="Turbo" />
+                                    </ComboBox>
+                                    <TextBlock Text="{l:T De='Kämpfe', En='Fights'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="FightsBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Aus', En='Off'}" />
+                                        <ComboBoxItem Content="{l:T De='Wie NHL 2004', En='As in NHL 2004'}" />
+                                        <ComboBoxItem Content="{l:T De='Öfter', En='More often'}" />
+                                        <ComboBoxItem Content="{l:T De='Sehr oft', En='Very often'}" />
+                                    </ComboBox>
+                                    <TextBlock Text="{l:T De='Gegner im Kampf (Computer)', En='Computer opponent in a fight'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="FightAiBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Leicht', En='Easy'}" />
+                                        <ComboBoxItem Content="{l:T De='Mittel', En='Medium'}" />
+                                        <ComboBoxItem Content="{l:T De='Schwer', En='Hard'}" />
+                                        <ComboBoxItem Content="{l:T De='Brutal', En='Brutal'}" />
+                                    </ComboBox>
+                                    <TextBlock Text="{l:T De='Strafe nach einem Kampf', En='Penalty after a fight'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="FightPenaltyBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Beide 5 Minuten (wie NHL 2004)', En='Both 5 minutes (as in NHL 2004)'}" />
+                                        <ComboBoxItem Content="{l:T De='Nur der Verlierer (Blades of Steel)', En='Only the loser (Blades of Steel)'}" />
+                                        <ComboBoxItem Content="{l:T De='Keine', En='None'}" />
+                                    </ComboBox>
+                                    <TextBlock Text="{l:T De='Drittellänge', En='Period length'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="PeriodBox" SelectionChanged="SteelBladesSetting_Changed" />
+                                    <TextBlock Text="{l:T De='Sonstige Strafen (Fouls)', En='Other penalties (fouls)'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="PenaltiesBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Keine', En='None'}" />
+                                        <ComboBoxItem Content="{l:T De='Wenige', En='Few'}" />
+                                        <ComboBoxItem Content="{l:T De='Normal', En='Normal'}" />
+                                        <ComboBoxItem Content="{l:T De='Streng', En='Strict'}" />
+                                    </ComboBox>
+                                    <TextBlock Text="{l:T De='Unentschieden nach der Spielzeit', En='Tie after regulation'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                                    <ComboBox x:Name="TieBreakBox" SelectionChanged="SteelBladesSetting_Changed">
+                                        <ComboBoxItem Content="{l:T De='Verlängerung bis zum Tor', En='Overtime until a goal'}" />
+                                        <ComboBoxItem Content="{l:T De='Penaltyschießen', En='Shootout'}" />
+                                        <ComboBoxItem Content="{l:T De='Verlängerung, dann Penaltyschießen', En='Overtime, then shootout'}" />
+                                        <ComboBoxItem Content="{l:T De='Eine Verlängerung (4 gegen 4)', En='One overtime (4 on 4)'}" />
+                                        <ComboBoxItem Content="{l:T De='Eine Verlängerung (5 gegen 5)', En='One overtime (5 on 5)'}" />
+                                        <ComboBoxItem Content="{l:T De='Keine (Unentschieden)', En='None (tie)'}" />
+                                    </ComboBox>
+                                    <CheckBox x:Name="OffsideBox" Content="{l:T De='Abseits', En='Offside'}" Margin="0,12,0,0" Checked="SteelBladesSetting_Changed" Unchecked="SteelBladesSetting_Changed" />
+                                    <CheckBox x:Name="IcingBox" Content="{l:T De='Icing (unerlaubter Weitschuss)', En='Icing'}" Margin="0,6,0,0" Checked="SteelBladesSetting_Changed" Unchecked="SteelBladesSetting_Changed" />
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,10,0,0" LineHeight="17"
+                                               Text="{l:T De='Die Regeln gelten ab dem nächsten Spielstart und werden beim Betreten der Spielvorbereitung gesetzt.', En='The rules apply from the next start; they are set when the game setup screen opens.'}" />
+                                </StackPanel>
+                                </ScrollViewer>
+                        </Grid>
+                        <Grid Grid.Row="2" Margin="0,14,0,0">
+                            <Button Content="{l:T De='Zurück', En='Back'}" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="AdvancedBack_Click" />
+                            <Button x:Name="PlaySteelBladesAdv" Content="{l:T De='SPIELEN', En='PLAY'}" Style="{StaticResource PlayButton}" Width="220" HorizontalAlignment="Right" Click="PlaySteelBlades_Click" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Settings -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="22,6,22,20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{l:T De='ANZEIGE', En='DISPLAY'}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{l:T De='Modus', En='Mode'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="ModeBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Vollbild', En='Fullscreen'}" />
+                            <ComboBoxItem Content="{l:T De='Fenster', En='Window'}" />
+                        </ComboBox>
+                        <TextBlock Text="{l:T De='Auflösung', En='Resolution'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="ResolutionBox" SelectionChanged="Setting_Changed" />
+                        <TextBlock Text="{l:T De='Bildformat', En='Aspect ratio'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="AspectBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Breitbild (ganzer Bildschirm)', En='Widescreen (whole screen)'}" />
+                            <ComboBoxItem Content="{l:T De='Original 4:3 mit Rändern', En='Original 4:3 with borders'}" />
+                        </ComboBox>
+                        <TextBlock Text="{l:T De='Bildrate', En='Frame rate'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="FpsBox" SelectionChanged="Setting_Changed" />
+                        <CheckBox x:Name="VSyncBox" Content="{l:T De='VSync (kein Bildreißen)', En='VSync (no tearing)'}" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+                        <CheckBox x:Name="SkipIntroBox" Content="{l:T De='Intros überspringen', En='Skip intros'}" Margin="0,6,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+
+                        <TextBlock Text="{l:T De='STEUERUNG', En='CONTROLS'}" Style="{StaticResource SectionTitle}" />
+                        <CheckBox x:Name="PadBox" Content="{l:T De='Gamepads (Xbox und PlayStation)', En='Gamepads (Xbox and PlayStation)'}" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,0" LineHeight="17"
+                                   Text="{l:T De='Xbox-Pads, Pads im Xbox-Modus, DualShock 4 und DualSense (Xbox-Belegung: A = Kreuz). In Menüs: Stick bewegt den Mauszeiger, A klickt, B = Esc, Start = Enter. Vor dem Anstoß Stick zur Seite = Team beitreten; A überspringt dann das Einlauf-Intro.', En='Xbox pads, pads in Xbox mode, DualShock 4 and DualSense (Xbox layout: A = cross). In menus: the stick moves the mouse pointer, A clicks, B = Esc, Start = Enter. Before the face-off, stick to the side = join a team; A then skips the intro.'}" />
+
+                        <TextBlock Text="{l:T De='DATEN', En='DATA'}" Style="{StaticResource SectionTitle}" />
+                        <WrapPanel>
+                            <Button Content="{l:T De='Spielstände', En='Saved games'}" Style="{StaticResource FlatButton}" Margin="0,0,8,8" Click="OpenSaves_Click" />
+                            <Button Content="{l:T De='Protokoll', En='Log'}" Style="{StaticResource FlatButton}" Margin="0,0,8,8" Click="OpenLog_Click" />
+                            <Button Content="{l:T De='Einrichtung', En='Setup'}" Style="{StaticResource FlatButton}" Margin="0,0,8,8" Click="ShowSetup_Click" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Setup: the first page until the game is built (or on request) -->
+        <Border Grid.Row="1" x:Name="SetupArea" Style="{StaticResource Card}" Visibility="Collapsed" Padding="32,26">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{l:T De='Spiel bauen', En='Build the game'}" FontSize="26" FontWeight="Bold" Foreground="#EAF2FA" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Muted}" LineHeight="20"
+                               Text="{l:T De='Steel Blades bringt keine Spieldateien mit. Lege deine eigenen NHL-2004-Dateien in den Ordner DISCS neben SteelBlades.exe. Daraus baut der Launcher das Spiel; deine Dateien bleiben unverändert.', En='Steel Blades contains no game files. Put your own NHL 2004 files into the DISCS folder next to SteelBlades.exe. The launcher builds the game from them; your files stay unchanged.'}" />
+                    <TextBlock Text="{l:T De='ORDNER DISCS', En='DISCS FOLDER'}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock x:Name="DiscsPath" TextTrimming="CharacterEllipsis" FontFamily="Consolas" FontSize="13" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <Button Content="{l:T De='Ordner öffnen', En='Open folder'}" Style="{StaticResource FlatButton}" Margin="0,0,8,0" Click="OpenDiscs_Click" />
+                        <Button Content="{l:T De='Erneut prüfen', En='Check again'}" Style="{StaticResource FlatButton}" Click="Rescan_Click" />
+                    </WrapPanel>
+                    <TextBlock Text="{l:T De='SERIENNUMMER (AUS DER SPIELVERPACKUNG)', En='SERIAL NUMBER (FROM THE GAME BOX)'}" Style="{StaticResource SectionTitle}" />
+                    <TextBox x:Name="SerialBox" Width="300" HorizontalAlignment="Left" CharacterCasing="Upper" />
+                    <StackPanel Orientation="Horizontal" Margin="0,26,0,0">
+                        <Button x:Name="InstallButton" Style="{StaticResource PlayButton}" Width="220" Click="Install_Click" />
+                        <Button x:Name="SetupBack" Content="{l:T De='Zurück', En='Back'}" Style="{StaticResource FlatButton}" Margin="12,0,0,0" Click="SetupBack_Click" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{l:T De='BENÖTIGT IN DISCS', En='NEEDED IN DISCS'}" Style="{StaticResource SectionTitle}" Margin="0,4,0,8" />
+                    <ItemsControl x:Name="SourceList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Mark}" Foreground="{Binding Brush}" FontWeight="Bold" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{l:T De='FORTSCHRITT', En='PROGRESS'}" Style="{StaticResource SectionTitle}" />
+                    <TextBox x:Name="SetupLog" Height="150" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12" Foreground="{StaticResource Muted}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Status line -->
+        <TextBlock Grid.Row="2" x:Name="StatusText" Margin="2,14,0,0" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" />
+    </Grid>
+    </Viewbox>
+    </Grid>
+</Window>

@@ -1,0 +1,16 @@
+# DEL: create a new competition like a player (New, rules, teams) and reach its central screen.
+nav 1005
+wait 3
+shot list
+click 373 488
+wait 4
+js var f=window.leagueName||window.tournamentName; if(f) f.value='Test '+(new Date().getTime()%100000); 'name '+(f?f.value:'-')
+shot rules
+click 671 481
+wait 4
+shot teams
+js teamsGrid.SelectedRow=0; onTeamSelect(0,0); SetTeamControl(oTeam.nSelectedTeamId, 0); 'human teams '+oLeagueCreate.NumHumanTeams
+wait 1
+click 727 488
+wait 12
+shot central

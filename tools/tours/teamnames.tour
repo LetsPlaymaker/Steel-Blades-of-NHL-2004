@@ -1,0 +1,7 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+js var s=''; for (var i=0;i<40;i++){ var n=String(oManagerFace.GetTeamShortName(i)); for (var k=0;k<n.length;k++){ var c=n.charCodeAt(k); if(c>126||c<32){ s+=i+' len'+n.length+' at'+k+' code'+c+'; '; } } } s
+js var n=String(oManagerFace.GetTeamAbbreviation(18)); n + ' ' + n.length
+js var n=String(oManagerFace.GetTeamInfo ? 'gti' : 'none'); n

@@ -1,0 +1,20 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1905
+nav 1110
+nav 1111
+nav 1113
+nav 1120
+nav 1121
+nav 1122
+nav 1123
+nav 1124
+nav 1140
+nav 1141
+nav 1220
+nav 1200
+click 742 490
+wait 20
+shot simulated

@@ -1,0 +1,11 @@
+# Find the game's "paused" flag (needs STEELBLADES_AUTOKEY=0x01,80: Esc at 80 s pauses, at 160 s resumes).
+nav 1000
+wait 4
+click 740 525
+wait 55
+memsnap
+wait 20
+memdiff 0 1
+memsnap
+wait 80
+memdiff 1 0

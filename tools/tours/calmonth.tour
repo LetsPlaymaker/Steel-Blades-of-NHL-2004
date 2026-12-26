@@ -1,0 +1,10 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1213
+js oManagerInterface.GetCalendarMonthList()
+js oManagerInterface.CurrentMonth + '/' + oManagerInterface.CurrentYear + ' drp=' + drpMonth.value + ' text=' + drpMonth.text
+js oCalendar.nMonth + ' first=' + oCalendar.nWeekdayOfFirstOfMonth + ' days=' + oCalendar.nDaysInMonth
+js oTeamHomeRecord.nWins + ',' + oTeamHomeRecord.nLosses + ',' + oTeamHomeRecord.nTies
+js oManagerInterface.GetTeamInfo.toString()

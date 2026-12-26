@@ -1,0 +1,7 @@
+# Create a player: the player menu and the editor.
+nav 886
+wait 3
+shot select
+nav 8887
+wait 5
+shot create

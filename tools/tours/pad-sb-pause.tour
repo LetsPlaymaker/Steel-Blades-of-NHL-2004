@@ -1,0 +1,11 @@
+# Steel Blades: the shot arrow is hidden in the pause menu (pad Start in a match).
+nav 1000
+wait 4
+pad DLEFT 0 0 0.6
+wait 2
+click 740 525
+wait 95
+pad START 0 0 1.0
+wait 10
+pad START 0 0 1.0
+wait 25

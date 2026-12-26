@@ -1,0 +1,6 @@
+nav 1001
+click 380 157
+js oLeagueServer.GetLocalSelectedLeagueID()
+click 500 488
+wait 12
+shot central

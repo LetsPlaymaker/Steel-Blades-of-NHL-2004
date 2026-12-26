@@ -1,0 +1,22 @@
+# EA Trax player (bottom left): what is under the mouse at the buttons, and do clicks change the song?
+nav 1001
+wait 4
+top var r=[];var p=[[20,572],[65,572],[105,572],[145,572]];for(var i=0;i<p.length;i++){var e=document.elementFromPoint(p[i][0],p[i][1]);r.push(p[i]+'='+(e?(e.id||e.tagName):'none'))};'under mouse: '+r.join(' ')
+top 'song '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+click 145 572
+wait 3
+top 'after click next: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top btn_next.click(); 'after btn_next.click(): '+juke_song_title.innerText
+wait 3
+top 'later: '+juke_song_title.innerText
+top oAudioInterface.MusicNext(); 'after MusicNext: '+juke_song_title.innerText
+wait 3
+top 'later2: '+juke_song_title.innerText
+nav 1000
+wait 4
+top 'game setup frames b/b1/b2: '+frame_b.style.visibility+'/'+frame_b1.style.visibility+'/'+frame_b2.style.visibility
+top var r=[];var p=[[20,572],[65,572],[105,572],[145,572]];for(var i=0;i<p.length;i++){var e=document.elementFromPoint(p[i][0],p[i][1]);r.push(p[i]+'='+(e?(e.id||e.tagName):'none'))};'game setup under mouse: '+r.join(' ')
+top 'song '+juke_song_title.innerText
+click 145 572
+wait 3
+top 'after click next in game setup: '+juke_song_title.innerText

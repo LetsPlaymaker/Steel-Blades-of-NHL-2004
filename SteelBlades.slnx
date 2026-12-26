@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SteelBlades.Cli/SteelBlades.Cli.csproj" />
+    <Project Path="src/SteelBlades.Core/SteelBlades.Core.csproj" />
+    <Project Path="src/SteelBlades.Launcher/SteelBlades.Launcher.csproj" />
+  </Folder>
+</Solution>

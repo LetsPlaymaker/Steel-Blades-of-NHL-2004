@@ -1,0 +1,5 @@
+# Steel Blades, computer against computer for a long time (to see fights). No pad joins.
+nav 1000
+wait 4
+click 740 525
+wait 520

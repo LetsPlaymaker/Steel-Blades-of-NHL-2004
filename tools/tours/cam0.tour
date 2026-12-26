@@ -1,0 +1,8 @@
+# camera 0 in a match
+nav 1124
+wait 4
+js oGameData.CameraType=0; 'camera '+oGameData.CameraType
+nav 1000
+wait 4
+click 740 525
+wait 70

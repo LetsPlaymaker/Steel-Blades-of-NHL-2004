@@ -1,0 +1,7 @@
+# Credits screen opens and runs.
+nav 1007
+wait 15
+shot credits
+nav 1
+wait 3
+shot main

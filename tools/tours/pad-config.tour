@@ -1,0 +1,13 @@
+# Gamepad bridge: controller settings with the test pad (STEELBLADES_TESTPAD=1)
+nav 1000
+nav 1102
+js 'devs '+inputDevice.keyboard+' | '+inputDevice.joystick1+' '+inputDevice.joystick1Name+' | '+inputDevice.joystick2+' '+inputDevice.joystick2Name
+js drpController.Selected=1; changeController(); doDefault(); onControlConfigChanged(); 'default '+[txtKey01.value,txtKey02.value,txtKey03.value,txtKey04.value,txtKey05.value,txtKey06.value,txtKey07.value,txtKey08.value,txtKey09.value,txtKey10.value,txtKey12.value].join(',')
+shot pad-default
+js doClick(10); 'assign fight'
+wait 1
+pad RS 0 0 1
+wait 3
+js onControlConfigChanged(); 'fight on '+txtKey12.value+' ('+controlConfig.Action11+')'
+shot pad-assigned
+js doDefault(); onControlConfigChanged(); 'back to default '+txtKey12.innerText

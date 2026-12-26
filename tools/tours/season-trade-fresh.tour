@@ -1,0 +1,39 @@
+# Season: a fresh season (one human team), then GM office > Trade Players (1905): the trade lists must be filled.
+nav 1001
+click 373 488
+wait 3
+js leagueName.value='Test '+(new Date().getTime()%100000)
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+click 727 488
+wait 12
+wait 3
+nav 1905
+wait 4
+top 'dialog: '+(System.GUI.dialog.isOn()?System.GUI.dialog.innerHTML:'none')
+js 'teamA '+drpTeamA.Selected+' rows '+oTeamARosterGrid.GetCellDataFromLayer(5,3,0)+' / '+oTeamBRosterGrid.GetCellDataFromLayer(5,3,0)
+js var n=function(g,r){return g.GetCellDataFromLayer(r,3,0)}; 'A6='+n(oTeamARosterGrid,6)+' B5='+n(oTeamBRosterGrid,5)
+js onPlayerSelect(12,0,0); onPlayerSelect(5,0,1); 'proposal '+oTradeProposal.TradeSide[0].Player[0].PlayerID+' for '+oTradeProposal.TradeSide[1].Player[0].PlayerID
+shot trade1
+js ProposeTrade(); 'result '+tradeResult+': '+System.GUI.dialog.innerHTML
+wait 2
+shot trade2
+js var f=function(g){var s=[];for(var r=5;r<40;r++){var x=g.GetCellDataFromLayer(r,3,0);if(x)s.push(x)}return s.join(',')}; 'A: '+f(oTeamARosterGrid)+' || B: '+f(oTeamBRosterGrid)
+shot seasontrade
+nav 1200
+wait 3
+shot back
+nav 1001
+wait 3
+click 380 157
+click 500 488
+wait 10
+nav 1905
+wait 4
+js var f=function(g){var s=[];for(var r=5;r<40;r++){var x=g.GetCellDataFromLayer(r,3,0);if(x)s.push(x)}return s.join(',')}; 'after reload A: '+f(oTeamARosterGrid)+' || B: '+f(oTeamBRosterGrid)

@@ -1,0 +1,5 @@
+# Reads the game's rule settings (oGameData) and the tiebreak list.
+nav 1000
+wait 4
+top (function(){var p=window.external.GameInterface.LeagueServerInterface.LeagueDispatch.ProviderInterface,d=p.GameDataInterface;var m=window.external.GameInterface.LeagueServerInterface.LeagueDispatch.ManagerInterface;return 'ties '+m.GetTieBreakList()+' clock '+d.ClockSpeed+' pen '+d.Penalties+' fight '+d.Fighting+' fightdiff '+d.FightDifficulty+' off '+d.Offsides+' icing '+d.Icing+' twoline '+d.TwoLinePass+' tie '+d.TieBreak+' minor '+d.MinorPenalty+' level '+d.Level+' aggr '+d.Aggression+' speed '+d.GameSpeed+' acc '+d.Acceleration+' burst '+d.BurstPercent+' hit '+d.HitPower+' fatigue '+d.Fatigue;})()
+wait 1

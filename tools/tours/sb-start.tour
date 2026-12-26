@@ -1,0 +1,7 @@
+# Steel Blades: a match start without any camera setting by the test. The profile sets the
+# Broadcast camera; the first faceoff turns from upright into the side view.
+nav 1000
+wait 4
+js 'camera '+oGameData.CameraType
+click 740 525
+wait 70

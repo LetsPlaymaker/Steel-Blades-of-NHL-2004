@@ -1,0 +1,5 @@
+# Steel Blades, computer against computer, short (with STEELBLADES_FORCEFIGHT=<s> for one fight mid-game).
+nav 1000
+wait 4
+click 740 525
+wait 170

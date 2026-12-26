@@ -1,0 +1,34 @@
+# Season with a fantasy draft: auto-complete the draft, create the league, simulate, check rosters and leaders.
+nav 1001
+click 373 488
+wait 4
+js leagueName.value='Draft '+(new Date().getTime()%100000); drpStartingRosters.Selected=2; changeRosters(); 'rosters '+oLeagueCreate.Rosters
+wait 3
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+click 727 488
+wait 8
+shot draft
+js Advance(); 'to draft rounds'
+wait 8
+shot rounds
+js AutoDraft(); 'draft complete '+bDraftComplete
+wait 20
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')+' complete '+bDraftComplete
+wait 2
+js Advance(); 'advanced'
+wait 15
+shot central
+click 742 490
+wait 20
+js drpView.Selected=1; changeTeamScoreView(); refreshGrids(); var r=[];for(var y=0;y<3;y++){var c=[];for(var x=1;x<8;x++)c.push(playerGrid.GetCellDataFromLayer(y,x,0));r.push(c.join(','))};'leaders: '+r.join(' / ')
+nav 1140
+wait 4
+js var g=oRosterGridCtrl,n=0;for(var y=0;y<60;y++){if(g.GetCellDataFromLayer(y,1,0))n++};'own team players '+n+': '+g.GetCellDataFromLayer(0,1,0)+', '+g.GetCellDataFromLayer(1,1,0)
+shot stats

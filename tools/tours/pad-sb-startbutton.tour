@@ -1,0 +1,8 @@
+# Steel Blades: on the game setup screen (controller assignment) pad Start must start the match
+# like the Play button (no mouse click on Play).
+nav 1000
+wait 4
+pad DLEFT 0 0 0.6
+wait 2
+pad START 0 0 0.3
+wait 60

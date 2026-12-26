@@ -1,0 +1,3 @@
+# Steel Blades rules: only navigate (the front end copies top.SbRules onto oGameData), no reading.
+nav 1000
+wait 12

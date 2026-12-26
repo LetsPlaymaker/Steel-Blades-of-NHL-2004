@@ -1,0 +1,7 @@
+nav 1001
+click 380 157
+click 500 488
+wait 10
+click 742 490
+wait 25
+shot simulated

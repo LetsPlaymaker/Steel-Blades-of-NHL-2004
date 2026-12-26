@@ -1,0 +1,8 @@
+# Steel Blades with a test pad (a controlled player has a name and icon): at the period start
+# names and icons must stay hidden until the puck drops.
+nav 1000
+wait 4
+pad DLEFT 0 0 0.6
+wait 2
+click 740 525
+wait 150

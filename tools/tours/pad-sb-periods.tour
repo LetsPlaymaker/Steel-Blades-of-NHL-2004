@@ -1,0 +1,10 @@
+# Steel Blades: 1-minute periods; the turn into the side view must come at every period start.
+# The test pad presses A every 15 s (passes in play, continue in the intermission menus).
+nav 1000
+wait 4
+js oGameData.ClockSpeed=1; 'period minutes '+oGameData.ClockSpeed+', camera '+oGameData.CameraType
+pad DLEFT 0 0 0.6
+wait 2
+padscript pad-fullgame.padscript
+click 740 525
+wait 380

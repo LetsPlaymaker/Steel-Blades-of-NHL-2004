@@ -1,0 +1,5 @@
+# Reads the game's gameplay sliders (oGameData) on the game setup screen.
+nav 1000
+wait 4
+top (function(){var d=window.external.GameInterface.LeagueServerInterface.LeagueDispatch.ProviderInterface.GameDataInterface;var n=['GameSpeed','SpeedGame','PlayerAcceleration','Acceleration','HitPower','HitDifficulty','BurstLength','BurstPercent','Fatigue','FatigueRecovery','Aggression','ShotPower','ShotAccuracy','PassSpeed','PuckControl','FallRecovery','HitstickEffect','PokeEffect','GameRules','Level'];var r=[];for(var i=0;i<n.length;i++){var v;try{v=d[n[i]];}catch(e){v='ERR';}r.push(n[i]+'='+v);}return r.join(' ');})()
+wait 1

@@ -1,0 +1,22 @@
+# NHL 2004 files of the user: never committed or redistributed
+*.iso
+*.zip
+*.nes
+*.jpg
+!src/SteelBlades.Launcher/Assets/ice.jpg
+*.exe
+*.viv
+*.dll
+DISCS/
+# Machine-local settings (holds the serial number)
+steelblades.local.json
+# Generated: built game, saves, logs, build output, release packages
+work/
+release/
+bin/
+obj/
+*.user
+.vs/
+*.exp
+*.lib
+*.obj

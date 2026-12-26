@@ -1,0 +1,4 @@
+nav 1000
+nav 1102
+js drpController.Selected=1; changeController(); doDefault(); onControlConfigChanged(); 'default '+[controlConfig.Action1,controlConfig.Action2,controlConfig.Action3,controlConfig.Action4,controlConfig.Action5,controlConfig.Action6,controlConfig.Action7,controlConfig.Action8,controlConfig.Action9,controlConfig.Action10,controlConfig.Action11].join(',')
+js drpController.Selected=0; changeController(); 'kbd '+[controlConfig.Action1,controlConfig.Action2,controlConfig.Action3,controlConfig.Action4,controlConfig.Action5,controlConfig.Action6,controlConfig.Action7,controlConfig.Action8,controlConfig.Action9,controlConfig.Action10,controlConfig.Action11].join(',')

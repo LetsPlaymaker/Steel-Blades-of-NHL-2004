@@ -1,0 +1,11 @@
+nav 1004
+wait 2
+js "type "+drpCommType.value+" list "+oCommFace.GetCommTypeList()+" ip "+oCommFace.GetLocalIPAddress()
+shot host0
+js drpAction.Selected=1; CreateGame(); "created"
+wait 8
+shot host1
+wait 40
+shot host2
+wait 60
+shot host3

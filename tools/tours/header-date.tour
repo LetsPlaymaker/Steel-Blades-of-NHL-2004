@@ -1,0 +1,29 @@
+# Scoring leaders on a loaded season save (run with STEELBLADES_PROBE_DOCUMENTS pointing at the save).
+nav 1001
+wait 3
+click 380 157
+click 500 488
+wait 10
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+shot loaded
+click 742 490
+wait 15
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+shot sim1
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 3
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+click 742 490
+wait 15
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+shot sim2
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 3
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+click 742 490
+wait 15
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()
+shot sim3
+js var d=System.GUI.dialog,a=d.document.all,b=null; if(d.isOn()){b=(a.btn2&&a.btn2.style.display!='none')?a.btn2:a.btn1; if(b)b.btnEvent();} 'dialog '+(b?b.id:'none')
+wait 3
+js 'header '+date.innerText+' | index0 '+oManagerFace.GetDateFromDateIndex(0)+' | league '+oManagerFace.CurrentYear+'-'+oManagerFace.CurrentMonth+'-'+oManagerFace.CurrentDay+' | user game '+oManagerFace.HasUserGame()

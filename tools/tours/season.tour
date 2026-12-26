@@ -1,0 +1,18 @@
+nav 1001
+click 373 488
+wait 4
+js leagueName.value='Test '+(new Date().getTime()%100000)
+wait 3
+click 671 481
+wait 4
+click 300 171
+wait 1
+click 365 387
+wait 1
+click 320 404
+wait 2
+click 727 488
+wait 12
+shot central
+click 925 645
+wait 1
