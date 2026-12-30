@@ -5,5 +5,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WPF only for its image codecs (JPEG) in the NHL 05/06 import -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- UseWPF drops System.IO from the implicit usings -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- How NHL 2004 draws its jersey previews from the torso texture (tools/scripts/torf_map.py); no picture data -->
+    <EmbeddedResource Include="../../assets/torfmap.bin" LogicalName="SteelBlades.Core.torfmap.bin" />
+  </ItemGroup>
 </Project>

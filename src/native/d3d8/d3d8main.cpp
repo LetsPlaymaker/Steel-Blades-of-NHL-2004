@@ -270,7 +270,13 @@ D3DPRESENT_PARAMETERS ConvertPresentParameters(const D3DPRESENT_PARAMETERS8& pp,
 void ToFlipModel(D3DPRESENT_PARAMETERS& p, HWND window)
 {
     RECT c = {};
-    if (window && GetClientRect(window, &c) && c.right > 0 && c.bottom > 0)
+    UINT mw, mh;
+    if (DisplaySwapChainSize(window, &mw, &mh))
+    {
+        p.BackBufferWidth = mw;
+        p.BackBufferHeight = mh;
+    }
+    else if (window && GetClientRect(window, &c) && c.right > 0 && c.bottom > 0)
     {
         p.BackBufferWidth = c.right;
         p.BackBufferHeight = c.bottom;
@@ -359,19 +365,27 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
         InstallCrashLog();
         InstallTestMute();
         InstallSoundLog();  // after InstallTestMute: wraps its DirectSoundCreate hook
+        InstallHdFiles();  // before InstallFileTrace: the trace wraps its CreateFileA hook
         InstallFileTrace();
+        InstallPbpTrace();
+        InstallPortraitTrace();
+        InstallSeasonYear();  // before InstallUserData: saves of another start year are moved aside
         InstallUserData();
         InstallGdiTrace();
         InstallTestInstance();
         InstallNet();
+        InstallDirectInput8(inst);  // first: gamepad and autokey wrap its DirectInputCreateA
         InstallGamepad(inst);  // before InstallAutoKey: both wrap DirectInputCreateA
         InstallAutoKey();
         InstallScriptLifetime();
         InstallTextCodePage();
         InstallFrontendTools(inst);
+        InstallRegistryGuard(inst);
         InstallDisplay(inst);
         InstallFrameTools(inst);
         InstallGamePatches();
+        InstallJerseySlots();
+        InstallTiming();
         InstallStallSampler();
     }
     else if (reason == DLL_PROCESS_DETACH && g_log)

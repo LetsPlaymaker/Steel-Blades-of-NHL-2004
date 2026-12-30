@@ -1,0 +1,22 @@
+# Jersey Select for Anaheim (home): which variants the game offers (v1.1 jersey import check).
+nav 1000
+wait 4
+js 'home '+oGameData.HomeTeam
+js oGameData.HomeTeam=0
+js OnHomeTeamChanged()
+wait 2
+js 'names '+oGameData.GetJerseyNames(0)
+js 'logos '+oGameData.GetJerseyLogos(0)
+js showUniform()
+wait 3
+shot uniforms
+# Dallas (INDX 9 in nhl2004PC.tdb): 4 + 5 from NHL 06, and its last preview on screen.
+js oGameData.HomeTeam=9
+js OnHomeTeamChanged()
+wait 2
+js 'names '+oGameData.GetJerseyNames(0)
+js 'logos '+oGameData.GetJerseyLogos(0)
+js oGameData.TeamJersey(0)=8
+js showUniform()
+wait 3
+shot uniforms-dal

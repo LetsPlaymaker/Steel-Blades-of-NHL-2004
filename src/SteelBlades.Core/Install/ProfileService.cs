@@ -36,9 +36,14 @@ public static class ProfileService
         if (!ws.HasProfile(profile)) return ProfileState.Missing;
         var manifest = Manifest.Load(ws.ProfileManifest(profile));
         var have = manifest.Entries.ToDictionary(e => e.Path, StringComparer.OrdinalIgnoreCase);
-        foreach (var o in ProfileOverlay.Build(ws, profile, sourceFolder))
+        var overlay = ProfileOverlay.Build(ws, profile, sourceFolder).ToList();
+        // A file an option put there that the overlay no longer has (the extended commentary bank, switched off).
+        var paths = new HashSet<string>(overlay.Select(o => o.Path), StringComparer.OrdinalIgnoreCase);
+        if (manifest.Entries.Any(e => e.Origin.StartsWith("legacy:", StringComparison.Ordinal) && !paths.Contains(e.Path)))
+            return ProfileState.Outdated;
+        foreach (var o in overlay)
         {
-            var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(o.Bytes));
+            var hash = o.Sha256;
             if (!have.TryGetValue(o.Path, out var e) || !e.Sha256.Equals(hash, StringComparison.OrdinalIgnoreCase))
                 return ProfileState.Outdated;
             // A file the build wrote but that is no longer there (deleted by hand, antivirus).
@@ -60,9 +65,15 @@ public static class ProfileService
         ProfileBuilder.Build(ws, profile, exe, overlay, log);
     }
 
-    /// <summary>Makes the profile playable: builds it if it is missing or outdated.</summary>
-    public static void EnsureReady(Workspace ws, LocalSettings settings, GameProfile profile, IProgress<string>? log = null)
+    /// <summary>
+    /// Makes the profile playable: builds it if it is missing or outdated. <paramref name="playerSaves"/>: also
+    /// prepares the player's saves folder (<see cref="ExhibitionRoster"/>); tests use their own folder.
+    /// Returns true when the profile had to be built.
+    /// </summary>
+    public static bool EnsureReady(Workspace ws, LocalSettings settings, GameProfile profile, IProgress<string>? log = null,
+                                   bool playerSaves = true)
     {
+        bool rebuilt = false;
         switch (Check(ws, profile, settings.SourceFolder))
         {
             case ProfileState.NoBase:
@@ -70,7 +81,12 @@ public static class ProfileService
             case ProfileState.Missing:
             case ProfileState.Outdated:
                 Rebuild(ws, settings, profile, log);
+                rebuilt = true;
                 break;
         }
+        if (playerSaves && ExhibitionRoster.Refresh(Legacy.LegacyImport.SavesDir(ws, profile), ws.ProfileGameDir(profile)) is { } backup)
+            log?.Report(UiText.T($"Neue Kaderdaten: alter Exhibition-Kader gesichert ({Path.GetFileName(backup)})",
+                                 $"New roster data: old exhibition roster backed up ({Path.GetFileName(backup)})"));
+        return rebuilt;
     }
 }

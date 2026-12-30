@@ -1,0 +1,14 @@
+# Team logos of 2006/07 (LogoImport): Anaheim (home, STEA 0) vs Pittsburgh. Centre ice and the puck show the
+# new Ducks logo; the team select screen shows logo00.gif. Frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=0
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=23
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+shot select
+click 740 525
+wait 200

@@ -1,0 +1,13 @@
+# Commentary names (CommentaryNames): a match with a dressed player on the silent number 9000 (Ukraine,
+# roster 2006/07) against Canada. The announcer runs (only the output is muted): must not crash.
+nav 1000
+wait 4
+js oGameData.HomeTeam=52
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=36
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+click 740 525
+wait 300

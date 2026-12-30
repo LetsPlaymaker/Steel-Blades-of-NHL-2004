@@ -1,0 +1,23 @@
+# 15 jerseys per team (v1.1), in the match: Dallas (home) in variant 12 (uni1047 via jerseyslots.cpp),
+# Vancouver (away) in variant 10 (uni1140). Menu names first (sbJerseyNames counting on past Vintage 7).
+nav 1000
+wait 4
+js oGameData.HomeTeam=9
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=28
+js OnAwayTeamChanged()
+wait 2
+js oGameData.TeamJersey(0)=12
+js oGameData.TeamJersey(1)=10
+js showUniform()
+wait 3
+shot names15
+click 397 410
+wait 2
+js 'jerseys '+oGameData.TeamJersey(0)+' '+oGameData.TeamJersey(1)
+click 740 525
+wait 60
+shot match15
+wait 20
+shot match15b

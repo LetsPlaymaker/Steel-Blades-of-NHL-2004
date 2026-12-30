@@ -17,6 +17,21 @@ bool CameraSteelBlades();
 const float* CameraMainViewProj();
 bool CameraInMatch();
 bool CameraPaused();
+// clock.cpp: the score clock design picked in the launcher
+void ScoreClockInstall();
+void ScoreClockFrame();
+void ScoreClockOverlay(IDirect3DDevice9Ex* dev);
+void ScoreClockDeviceGone(IDirect3DDevice9Ex* dev);
+// registry.cpp: Install Dir and start pages always this profile's (another NHL 2004 install can't take over)
+void InstallRegistryGuard(HINSTANCE dll);
+// gfx.cpp: anti-aliasing, anisotropic filtering, sharpening, bloom ([display] aa, af, sharpen, bloom)
+void GfxInstall(const char* ini);
+void GfxNoteDraw(IDirect3DDevice9Ex* dev, bool flat, IDirect3DSurface9* gameTarget);  // every draw: 2D (HUD) or 3D (scene)
+void GfxSceneEffects(IDirect3DDevice9Ex* dev, IDirect3DSurface9* gameTarget);  // at Present, before the overlays
+D3DMULTISAMPLE_TYPE GfxMultisample(IDirect3DDevice9Ex* dev, D3DFORMAT depth, bool lockable);
+void GfxSamplerState(IDirect3DDevice9Ex* dev, DWORD stage, D3DSAMPLERSTATETYPE s, DWORD& value);
+HRESULT GfxPresent(IDirect3DDevice9Ex* dev, IDirect3DSurface9* gameTarget, IDirect3DSurface9* bb, const RECT& fit);
+void GfxDeviceGone(IDirect3DDevice9Ex* dev);
 // arrow.cpp
 void OverlayDraw(IDirect3DDevice9Ex* dev);
 struct OverlayVtx
@@ -37,8 +52,9 @@ struct OverlayTexVtx
 void OverlayTexturedTriangles(IDirect3DDevice9Ex* dev, const OverlayTexVtx* v, int n, IDirect3DTexture9* tex);
 // the same with the texture's colours (times the vertex colour), for pictures
 void OverlayImageTriangles(IDirect3DDevice9Ex* dev, const OverlayTexVtx* v, int n, IDirect3DTexture9* tex);
-// loadscreen.cpp (Steel Blades): the loading screen before a match waits for a button
+// loadscreen.cpp (both games): the loading screen before a match waits for a button
 void LoadScreenInstall(bool steelBlades);
+void MusicInstall();  // music.cpp: the jukebox plays the soundtrack picked in the launcher
 void LoadScreenOverlay(IDirect3DDevice9Ex* dev);
 void LoadScreenDeviceGone(IDirect3DDevice9Ex* dev);
 // gamepad.cpp
@@ -73,8 +89,11 @@ const char* CameraShotDue();
 void TraceInstall();
 void WatchAddress(DWORD address, bool readsToo);
 // patches.cpp
+void InstallSeasonYear();  // seasonyear.cpp: the game year follows the roster season
+int SeasonStartYear();      // 2003 unless moved
 bool InstallHook(DWORD address, const BYTE* expected, size_t expectedLen, void* target, const char* name);
 void InstallFileTrace();
+void InstallHdFiles();  // hdfiles.cpp: steelblades\hd\<group> replaces game files ([hd] in the ini)
 bool InstallTestMute();
 void InstallFrontendTools(HINSTANCE dll);
 bool PatchGameImport(const char* dll, const char* function, void* replacement, void** original);
@@ -86,6 +105,7 @@ void InstallTestInstance();
 void InstallNet();
 void InstallAutoKey();
 void InstallSoundLog();
+void InstallDirectInput8(HINSTANCE dll);  // dinput8.cpp
 void InstallGamepad(HINSTANCE dll);
 void TestPadSet(const char* spec);
 void TestPadScript(const char* file);
@@ -110,6 +130,10 @@ void FrameStatsAfterPresent();
 // Per-frame work counters (frames.cpp) to find stutter causes.
 enum PerfCounter { PerfBufferLock, PerfBufferLockStatic, PerfTextureUpload, PerfCreateTexture, PerfCreateBuffer, PerfCreateShader, PerfDraw, PerfAudioLock, PerfCounterCount };
 void PerfCount(PerfCounter c);
+void PerfPrimitives(UINT n);
+// STEELBLADES_LOD: every 10 s one frame's draws (shader, vertices, primitives) go to the log
+extern bool g_lodSurvey;
+void LodSurveyDraw(DWORD shader, UINT vertices, UINT prims);  // triangles etc. drawn, for the frames: log line
 enum PerfTimer { TimeLock, TimeUpload, TimePresent, TimeDraw, PerfTimerCount };
 void PerfAddTime(PerfTimer t, LONGLONG ticks);
 struct PerfScope
@@ -125,6 +149,8 @@ struct PerfScope
     }
 };
 void InstallGamePatches();
+void InstallJerseySlots();  // jerseyslots.cpp: up to 15 jerseys per team
+void InstallTiming();
 void InstallStallSampler();
 void FrameCameraSample(bool changed);
 void CaptureFrameTo(IDirect3DDevice9Ex* dev, const char* fileName);
@@ -134,8 +160,13 @@ double DisplayAspect();
 double DisplayLabelScale(UINT height);
 void DisplayPaceFrame();
 void DisplayGameResolution(UINT* width, UINT* height);
-bool DisplayPresentRect(HWND window, UINT bufferWidth, UINT bufferHeight, RECT* out);
+void DisplaySetGameTarget(UINT width, UINT height);  // the game's picture size while its device lives, else 0
+bool DisplayPresentRect(UINT targetWidth, UINT targetHeight, UINT bufferWidth, UINT bufferHeight, RECT* out);
+bool DisplaySwapChainSize(HWND window, UINT* width, UINT* height);
+void DisplayKeepFilled(HWND window);
 void InstallDisplay(HINSTANCE dll);
+void InstallPbpTrace();
+void InstallPortraitTrace();  // pbptrace.cpp, tests only
 #define LOG_FAIL(hr, what) do { if (FAILED(hr)) Log("FAILED %s -> %08lx", what, (unsigned long)(hr)); } while (0)
 
 // ---- format helpers ----
@@ -489,8 +520,12 @@ private:
     void DescribeOrthoDraw(const char* api, const void* data, UINT stride, UINT count);
     bool orthoActive_ = false;
     D3DMATRIX gameProjection_ = {};
-    int hudApplied_ = -1;  // -1: device holds the game's projection; 0: game's ortho; 1: centred ortho
-    HRESULT ApplyHudProjection(bool centred);
+    // -1: device holds the game's projection; 0: game's ortho; 1: centred ortho; 2/3: centred, moved
+    // to the picture's left/right edge (match overlays in the top corners)
+    int hudApplied_ = -1;
+    bool worldIdentity_ = true;  // D3DTS_WORLD as the game set it is the identity (2D overlays)
+    HRESULT ApplyHudProjection(int mode);
+    int HudCorner(float minX, float maxX, float minY, float maxY) const;
     void PrepareHudDraw(const void* data, UINT stride, UINT count);
     const void* CentreLayerText(const void* data, UINT first, UINT count, UINT stride);
     // Player name labels in the 3D scene and the skill icons drawn right after them.

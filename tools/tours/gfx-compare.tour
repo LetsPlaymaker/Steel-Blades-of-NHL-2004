@@ -1,0 +1,12 @@
+# Picture upgrades (gfx.cpp): a match Pittsburgh vs Washington; run with STEELBLADES_CAPTURE_FRAMES=4
+# and STEELBLADES_GFX=off / "aa=4 af=16 sharpen=40 ..." and compare the frame-NNN.bmp series.
+nav 1000
+wait 4
+js oGameData.HomeTeam=23
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=29
+js OnAwayTeamChanged()
+wait 2
+click 740 525
+wait 90

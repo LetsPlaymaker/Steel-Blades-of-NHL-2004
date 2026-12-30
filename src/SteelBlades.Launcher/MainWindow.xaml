@@ -167,12 +167,17 @@
                             <TextBlock Text="{l:T De='Classic bleibt das Original. Bild und Steuerung stellst du rechts ein; sie gelten für beide Spiele.', En='Classic stays the original. Picture and controls are set on the right; they apply to both games.'}" TextWrapping="Wrap"
                                        Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
                         </StackPanel>
-                        <Grid Grid.Row="1" Margin="0,20,0,0">
+                        <ScrollViewer x:Name="ClassicAdvancedScroll" Grid.Row="1" Margin="0,20,0,14" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+                        <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -184,7 +189,34 @@
                             <TextBlock x:Name="SummaryInput" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,8" />
                             <TextBlock Grid.Row="2" Text="{l:T De='Spielstände', En='Saved games'}" Foreground="{StaticResource Muted}" Margin="0,0,18,0" />
                             <TextBlock x:Name="SummarySaves" Grid.Row="2" Grid.Column="1" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="3" Text="{l:T De='Kader', En='Rosters'}" Foreground="{StaticResource Muted}" Margin="0,20,18,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,14,0,0">
+                                <ComboBox x:Name="RosterBox" Width="300" HorizontalAlignment="Left" SelectionChanged="Roster_Changed" />
+                                <TextBlock x:Name="RosterNote" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="4" Text="{l:T De='Soundtrack', En='Soundtrack'}" Foreground="{StaticResource Muted}" Margin="0,20,18,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,14,0,0">
+                                <ComboBox x:Name="SoundtrackBox" Width="300" HorizontalAlignment="Left" SelectionChanged="Soundtrack_Changed" />
+                                <TextBlock x:Name="SoundtrackNote" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="5" Text="{l:T De='Kommentar', En='Commentary'}" Foreground="{StaticResource Muted}" Margin="0,20,18,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,20,0,0">
+                                <TextBlock x:Name="CommentaryText" TextWrapping="Wrap" />
+                                <TextBlock x:Name="CommentaryNote" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                                <ComboBox x:Name="AnnouncerBox" Width="300" HorizontalAlignment="Left" Margin="0,10,0,0" SelectionChanged="Announcer_Changed">
+                                    <ComboBoxItem Content="{l:T De='Hallensprecher: Englisch (NHL 2004)', En='Arena announcer: English (NHL 2004)'}" />
+                                    <ComboBoxItem x:Name="AnnouncerGerman" Content="{l:T De='Hallensprecher: Deutsch (NHL 06/07)', En='Arena announcer: German (NHL 06/07)'}" />
+                                    <ComboBoxItem x:Name="AnnouncerEnglish07" Content="{l:T De='Hallensprecher: Englisch (NHL 06/07)', En='Arena announcer: English (NHL 06/07)'}" />
+                                </ComboBox>
+                                <TextBlock x:Name="AnnouncerNote" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="6" Text="{l:T De='Anzeigetafel', En='Score clock'}" Foreground="{StaticResource Muted}" Margin="0,20,18,0" VerticalAlignment="Top" />
+                            <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,14,0,0">
+                                <ComboBox x:Name="ClockBox" Width="300" HorizontalAlignment="Left" SelectionChanged="Clock_Changed" />
+                                <TextBlock x:Name="ClockNote" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
+                            </StackPanel>
                         </Grid>
+                        </ScrollViewer>
                         <Grid Grid.Row="2">
                             <Button Content="{l:T De='Zurück', En='Back'}" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="AdvancedBack_Click" />
                             <Button x:Name="PlayClassicAdv" Content="{l:T De='SPIELEN', En='PLAY'}" Style="{StaticResource PlayButton}" Width="220" HorizontalAlignment="Right" Click="PlayClassic_Click" />
@@ -304,7 +336,7 @@
 
             <!-- Settings -->
             <Border Grid.Column="2" Style="{StaticResource Card}" Padding="22,6,22,20">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="{l:T De='ANZEIGE', En='DISPLAY'}" Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="{l:T De='Modus', En='Mode'}" Foreground="{StaticResource Muted}" FontSize="12" />
@@ -322,6 +354,43 @@
                         <TextBlock Text="{l:T De='Bildrate', En='Frame rate'}" Foreground="{StaticResource Muted}" FontSize="12" />
                         <ComboBox x:Name="FpsBox" SelectionChanged="Setting_Changed" />
                         <CheckBox x:Name="VSyncBox" Content="{l:T De='VSync (kein Bildreißen)', En='VSync (no tearing)'}" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+                        <TextBlock Text="{l:T De='Kantenglättung', En='Anti-aliasing'}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" />
+                        <ComboBox x:Name="AaBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Aus (Original)', En='Off (original)'}" />
+                            <ComboBoxItem Content="2x MSAA" />
+                            <ComboBoxItem Content="{l:T De='4x MSAA (empfohlen)', En='4x MSAA (recommended)'}" />
+                            <ComboBoxItem Content="8x MSAA" />
+                        </ComboBox>
+                        <TextBlock Text="{l:T De='Supersampling (interne Auflösung)', En='Supersampling (internal resolution)'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="SsBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Aus (Bildschirmauflösung)', En='Off (screen resolution)'}" />
+                            <ComboBoxItem Content="{l:T De='150 % (schnelle Grafikkarte)', En='150 % (fast graphics card)'}" />
+                            <ComboBoxItem Content="{l:T De='200 % (sehr schnelle Grafikkarte)', En='200 % (very fast graphics card)'}" />
+                        </ComboBox>
+                        <TextBlock Text="{l:T De='Texturfilter', En='Texture filtering'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="AfBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Original (bilinear)', En='Original (bilinear)'}" />
+                            <ComboBoxItem Content="{l:T De='Anisotrop 4x', En='Anisotropic 4x'}" />
+                            <ComboBoxItem Content="{l:T De='Anisotrop 8x', En='Anisotropic 8x'}" />
+                            <ComboBoxItem Content="{l:T De='Anisotrop 16x (empfohlen)', En='Anisotropic 16x (recommended)'}" />
+                        </ComboBox>
+                        <TextBlock Text="{l:T De='Nachschärfen', En='Sharpening'}" Foreground="{StaticResource Muted}" FontSize="12" />
+                        <ComboBox x:Name="SharpenBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Aus', En='Off'}" />
+                            <ComboBoxItem Content="{l:T De='Leicht', En='Light'}" />
+                            <ComboBoxItem Content="{l:T De='Mittel (empfohlen)', En='Medium (recommended)'}" />
+                            <ComboBoxItem Content="{l:T De='Stark', En='Strong'}" />
+                        </ComboBox>
+                        <CheckBox x:Name="BloomBox" Content="{l:T De='Lichtschein (Bloom)', En='Glow (bloom)'}" Margin="0,6,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+                        <TextBlock Text="{l:T De='Farbstil im Spiel', En='In-game colour style'}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" />
+                        <ComboBox x:Name="GradeBox" SelectionChanged="Setting_Changed">
+                            <ComboBoxItem Content="{l:T De='Original', En='Original'}" />
+                            <ComboBoxItem Content="{l:T De='TV-Übertragung (mehr Kontrast, kühles Eis)', En='TV broadcast (more contrast, cool ice)'}" />
+                            <ComboBoxItem Content="{l:T De='Kräftig (satte Farben)', En='Vivid (rich colours)'}" />
+                        </ComboBox>
+                        <CheckBox x:Name="HdIceBox" Content="{l:T De='HD-Eis aus NHL 2005/06/07 (Mittelkreis, Logos, Puck)', En='HD ice from NHL 2005/06/07 (centre ice, logos, puck)'}" Margin="0,6,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed" />
+                        <TextBlock x:Name="HdIceHint" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0" LineHeight="17" />
+                        <CheckBox x:Name="EquipmentBox" Content="{l:T De='Schläger und Schlittschuhe aus NHL 06/07', En='Sticks and skates from NHL 06/07'}" Margin="0,6,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed" />
                         <CheckBox x:Name="SkipIntroBox" Content="{l:T De='Intros überspringen', En='Skip intros'}" Margin="0,6,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed" />
 
                         <TextBlock Text="{l:T De='STEUERUNG', En='CONTROLS'}" Style="{StaticResource SectionTitle}" />

@@ -1,0 +1,5 @@
+# Logs the game's sound options (play-by-play, rink announcer) at the start of a match.
+nav 1000
+wait 4
+click 740 525
+wait 40

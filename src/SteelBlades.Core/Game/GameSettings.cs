@@ -23,12 +23,38 @@ public sealed class GameSettings
     public bool VSync { get; set; } = true;
     /// <summary>Frame limit, 0 = none (with VSync: the monitor's refresh rate).</summary>
     public int FpsLimit { get; set; }
+    /// <summary>Picture upgrades (d3d8.dll gfx.cpp): multisample anti-aliasing 0/2/4/8, anisotropic
+    /// filtering 0/4/8/16, sharpening 0..100 %, bloom (glow of the brightest parts).</summary>
+    public int Antialiasing { get; set; } = 4;
+    public int Anisotropy { get; set; } = 16;
+    public int Sharpen { get; set; } = 40;
+    public bool Bloom { get; set; }
+    /// <summary>Supersampling, internal resolution in percent of each side (fullscreen): 100 off, 150, 200.</summary>
+    public int Supersample { get; set; } = 100;
+    public static readonly int[] SupersampleChoices = [100, 150, 200];
+    public static readonly int[] AntialiasingChoices = [0, 2, 4, 8];
+    public static readonly int[] AnisotropyChoices = [0, 4, 8, 16];
+    public static readonly int[] SharpenChoices = [0, 25, 40, 70];
+    /// <summary>HD ice from NHL 06/07 (IceImport; d3d8.dll hdfiles.cpp opens the HD arena.viv). Only with an imported disc.</summary>
+    public bool HdIce { get; set; } = true;
+    /// <summary>Sticks and skates from NHL 07/06 (EquipmentImport; hdfiles.cpp opens the new jerseys.viv). Only with an imported disc.</summary>
+    public bool HdEquipment { get; set; } = true;
+    /// <summary>The German arena announcer of NHL 06/07 (RinkSpeechImport; hdfiles.cpp opens its bank). Only with an imported disc.</summary>
+    public bool GermanAnnouncer { get; set; }
+    /// <summary>NHL 2004's English arena announcer with the names of NHL 06/07 (same voice; RinkSpeechImport.RunEnglish07). German wins if both are set.</summary>
+    public bool English07Announcer { get; set; }
+    /// <summary>Colour style of the match picture, not the HUD (gfx.cpp): 0 original, 1 TV broadcast (more contrast, cooler ice), 2 vivid.</summary>
+    public int ColorStyle { get; set; }
     /// <summary>Xbox/XInput pads through the gamepad bridge.</summary>
     public bool XInputBridge { get; set; } = true;
     /// <summary>Start at the main menu: no intro movie, license, title and cameo clip.</summary>
     public bool SkipIntros { get; set; }
     /// <summary>Launcher language: "de", "en", or empty until the first start picks the system's.</summary>
     public string Language { get; set; } = "";
+    /// <summary>The score clock in a match: "nhl04" (NHL 2004's own) or one taken from the discs,
+    /// "nhl05", "nhl06", "nhl07" (d3d8.dll draws it, both profiles; see ScoreboardImport).</summary>
+    public string ScoreClock { get; set; } = "nhl04";
+    public static readonly string[] ScoreClocks = ["nhl04", "nhl05", "nhl06", "nhl07"];
 
     // ---- Steel Blades only (the d3d8.dll reads them only in the Steel Blades profile)
 
@@ -100,6 +126,18 @@ public sealed class GameSettings
         sb.AppendLine(i, $"widescreen={(Widescreen ? 1 : 0)}");
         sb.AppendLine(i, $"vsync={(VSync ? 1 : 0)}");
         sb.AppendLine(i, $"fps={Math.Max(0, FpsLimit)}");
+        sb.AppendLine(i, $"aa={Math.Clamp(Antialiasing, 0, 8)}");
+        sb.AppendLine(i, $"af={Math.Clamp(Anisotropy, 0, 16)}");
+        sb.AppendLine(i, $"sharpen={Math.Clamp(Sharpen, 0, 100)}");
+        sb.AppendLine(i, $"bloom={(Bloom ? 40 : 0)}");
+        sb.AppendLine(i, $"supersample={Math.Clamp(Supersample, 100, 200)}");
+        sb.AppendLine(i, $"clock={(ScoreClocks.Contains(ScoreClock) ? ScoreClock : "nhl04")}");
+        sb.AppendLine(i, $"grade={Math.Clamp(ColorStyle, 0, 2)}");
+        sb.AppendLine("[hd]");
+        sb.AppendLine(i, $"arena={(HdIce ? 1 : 0)}");
+        sb.AppendLine(i, $"equipment={(HdEquipment ? 1 : 0)}");
+        sb.AppendLine(i, $"speech-de={(GermanAnnouncer ? 1 : 0)}");
+        sb.AppendLine(i, $"speech-en07={(English07Announcer && !GermanAnnouncer ? 1 : 0)}");
         sb.AppendLine("[input]");
         sb.AppendLine(i, $"xinput={(XInputBridge ? 1 : 0)}");
         sb.AppendLine("[steelblades]");

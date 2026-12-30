@@ -1,0 +1,9 @@
+# Probe: which front-end object carries CurrentYear (the season the game believes it is), and can it be set.
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1114
+wait 5
+js var o=[];var names=['oGameManager','oGMManagerInterface','oManagerFace','oGameProvider','oCreatePlayerInterface','oManager'];for(var i=0;i<names.length;i++){try{var x=eval(names[i]);o.push(names[i]+'='+x.CurrentYear)}catch(e){o.push(names[i]+' err '+e.message)}};'year '+o.join(' ; ')
+nav 1200

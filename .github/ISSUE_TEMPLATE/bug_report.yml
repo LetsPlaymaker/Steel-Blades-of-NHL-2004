@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work, looks wrong or crashes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The log helps most: press **Log** on the launcher's settings page
+        (it opens the log of the game you played last) and attach the file here.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Which game?
+      options:
+        - NHL 04 Classic
+        - Steel Blades of NHL 04
+        - The launcher (before the game starts)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do just before, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Drag `steelblades-d3d8.log` here (from `work\profiles\classic\game\` or `work\profiles\steelblades\game\`).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Steel Blades version
+      placeholder: v1.1
+  - type: input
+    id: system
+    attributes:
+      label: Windows version, graphics card, screen resolution
+      placeholder: Windows 11, GeForce RTX 3060, 2560x1440
+  - type: input
+    id: pad
+    attributes:
+      label: Gamepad (if any)
+      placeholder: Xbox Series controller
+  - type: checkboxes
+    id: extras
+    attributes:
+      label: Extras
+      options:
+        - label: NHL 2005 / NHL 06 disc images are in DISCS

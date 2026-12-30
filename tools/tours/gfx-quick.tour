@@ -1,0 +1,11 @@
+# Short match start for renderer checks (Pittsburgh vs Anaheim): frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=23
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=0
+js OnAwayTeamChanged()
+wait 2
+click 740 525
+wait 45

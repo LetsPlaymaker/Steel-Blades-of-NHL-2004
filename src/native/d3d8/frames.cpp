@@ -5,6 +5,10 @@
 #include "d3d8impl.h"
 #include <tlhelp32.h>
 #include <intrin.h>
+#include <algorithm>
+#include <vector>
+
+static void LodSurveyPresent();
 
 namespace
 {
@@ -12,6 +16,7 @@ LARGE_INTEGER g_freq, g_last, g_windowStart;
 double g_minMs = 1e9, g_maxMs = 0;
 int g_frames;
 DWORD g_captureMs, g_lastCapture;
+LONGLONG g_windowPrims;  // primitives drawn in the current stats window
 LONG g_counts[PerfCounterCount];
 LONGLONG g_times[PerfTimerCount];
 ULONG64 g_lastCycles, g_cycleSum;
@@ -63,9 +68,10 @@ void Capture(IDirect3DDevice9Ex* dev, const char* path = g_framePath)
                 fwrite(&ih, sizeof ih, 1, f);
                 for (UINT y = 0; y < d.Height; y++) fwrite(static_cast<BYTE*>(lr.pBits) + y * lr.Pitch, d.Width * 4, 1, f);
                 fclose(f);
+                Log("frame: captured %ux%u", d.Width, d.Height);
             }
+            else Log("frame: cannot write %s (errno %d)", path, errno);
             sys->UnlockRect();
-            Log("frame: captured %ux%u", d.Width, d.Height);
         }
     }
     if (sys) sys->Release();
@@ -76,6 +82,7 @@ void Capture(IDirect3DDevice9Ex* dev, const char* path = g_framePath)
 void InstallFrameTools(HINSTANCE dll)
 {
     QueryPerformanceFrequency(&g_freq);
+    g_lodSurvey = GetEnvironmentVariableA("STEELBLADES_LOD", nullptr, 0) != 0;
     char value[16];
     if (!GetEnvironmentVariableA("STEELBLADES_CAPTURE_FRAMES", value, sizeof value)) return;
     g_captureMs = strtoul(value, nullptr, 10) * 1000;
@@ -89,6 +96,7 @@ void InstallFrameTools(HINSTANCE dll)
 // Called right before the frame is presented.
 void FrameStatsBeforePresent(IDirect3DDevice9Ex* dev)
 {
+    LodSurveyPresent();
     // STEELBLADES_CAPTURE_SLOW: for the first stalls of a match, save the frame before the stall
     // and the frame after it (diagnostics: what does the game do while it stops rendering?).
     static int slowMode = -1, pairs = 0;
@@ -199,6 +207,8 @@ void FrameStatsAfterPresent()
             g_frames * 1000.0 / windowMs, g_minMs, windowMs / g_frames, g_maxMs,
             g_windowNormalFrames ? static_cast<double>(g_windowLocks) / g_windowNormalFrames : 0.0);
         g_windowLocks = g_windowNormalFrames = 0;
+        if (GetEnvironmentVariableA("STEELBLADES_LOD", nullptr, 0)) Log("draw: %lld primitives per frame", g_windowPrims / g_frames);
+        g_windowPrims = 0;
         if (g_stepHist[0] + g_stepHist[1] + g_stepHist[2] + g_stepHist[3] + g_stepHist[4])
             Log("sim: %.1f steps/s; frames with 0/1/2/3/4+ steps: %ld %ld %ld %ld %ld", g_steps * 1000.0 / windowMs,
                 g_stepHist[0], g_stepHist[1], g_stepHist[2], g_stepHist[3], g_stepHist[4]);
@@ -209,7 +219,29 @@ void FrameStatsAfterPresent()
         if (GetEnvironmentVariableA("STEELBLADES_LOG_CLOCK", nullptr, 0))
         {
             // nhl2004.exe 1.04: remaining seconds of the period (word at 0x79BA34) and tenths.
-            Log("clock: %d s (tenths %d)", *reinterpret_cast<volatile short*>(0x79BA34), *reinterpret_cast<volatile short*>(0x79BA36));
+            Log("clock: %d s (tenths %d), timer ticks %lu", *reinterpret_cast<volatile short*>(0x79BA34), *reinterpret_cast<volatile short*>(0x79BA36), *reinterpret_cast<volatile DWORD*>(0x7D5CA4));
+        }
+        {
+            // Every 30 s: the game's timer thread (word at 0x7D5CA4, 120 ticks/s) and the match clock
+            // (remaining seconds at 0x79BA34) against real time, so a player's log shows a game that
+            // runs too fast. Measured: 120 ticks/s, the clock 6 game seconds per second (accelerated).
+            static LARGE_INTEGER s_since;
+            static DWORD s_ticks;
+            static short s_clock;
+            static double s_clockRun;
+            DWORD ticks = *reinterpret_cast<volatile DWORD*>(0x7D5CA4);
+            short clock = *reinterpret_cast<volatile short*>(0x79BA34);
+            if (s_clock > clock && s_clock - clock < 200) s_clockRun += s_clock - clock;
+            s_clock = clock;
+            double sinceS = (now.QuadPart - s_since.QuadPart) / static_cast<double>(g_freq.QuadPart);
+            if (!s_since.QuadPart) s_since = now, s_ticks = ticks;
+            else if (sinceS >= 30)
+            {
+                Log("speed: game timer %.1f ticks/s, match clock %.1f game s per s", (ticks - s_ticks) / sinceS, s_clockRun / sinceS);
+                s_since = now;
+                s_ticks = ticks;
+                s_clockRun = 0;
+            }
         }
         for (auto& h : g_stepHist) h = 0;
         g_steps = 0;
@@ -237,6 +269,51 @@ void CaptureFrameTo(IDirect3DDevice9Ex* dev, const char* fileName)
 }
 
 void PerfCount(PerfCounter c) { g_counts[c]++; }
+void PerfPrimitives(UINT n) { g_windowPrims += n; }
+
+bool g_lodSurvey;
+namespace
+{
+bool g_lodSurveyFrame;
+std::vector<std::pair<unsigned long long, int>> g_lodDraws;  // key shader<<40 | vertices<<20 | prims
+}
+void LodSurveyDraw(DWORD shader, UINT vertices, UINT prims)
+{
+    if (!g_lodSurveyFrame) return;
+    unsigned long long key = (static_cast<unsigned long long>(shader & 0xFFFFFF) << 40) | (static_cast<unsigned long long>(vertices & 0xFFFFF) << 20) | (prims & 0xFFFFF);
+    for (auto& d : g_lodDraws)
+        if (d.first == key)
+        {
+            d.second++;
+            return;
+        }
+    g_lodDraws.push_back({key, 1});
+}
+static void LodSurveyPresent()
+{
+    static DWORD last;
+    if (g_lodSurveyFrame)
+    {
+        g_lodSurveyFrame = false;
+        std::sort(g_lodDraws.begin(), g_lodDraws.end(), [](auto& a, auto& b) { return (a.first & 0xFFFFF) > (b.first & 0xFFFFF); });
+        char line[2048];
+        int n = 0;
+        line[0] = 0;
+        for (size_t i = 0; i < g_lodDraws.size() && i < 40; i++)
+        {
+            auto k = g_lodDraws[i].first;
+            n += sprintf_s(line + n, sizeof line - n, " %llx:%llu/%llu x%d", k >> 40, (k >> 20) & 0xFFFFF, k & 0xFFFFF, g_lodDraws[i].second);
+            if (n > 1900) break;
+        }
+        Log("lod: %zu shapes:%s", g_lodDraws.size(), line);
+        g_lodDraws.clear();
+    }
+    if (g_lodSurvey && GetTickCount() - last > 10000)
+    {
+        last = GetTickCount();
+        g_lodSurveyFrame = true;
+    }
+}
 void PerfAddTime(PerfTimer t, LONGLONG ticks) { g_times[t] += ticks; }
 
 // ---------------------------------------------------------------- stall sampler

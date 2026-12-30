@@ -1,0 +1,13 @@
+# Converted 3D faces (FaceImport.CloseMouth): Pittsburgh (Ryan Malone, face from NHL 06/07 with a closed
+# mouth) vs Washington, roster 2005/06. Must load and play without a crash.
+nav 1000
+wait 4
+js oGameData.HomeTeam=23
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=29
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+click 740 525
+wait 120

@@ -1,0 +1,17 @@
+# NHL 07 jerseys: Anaheim (home) in uniform 6 (black "Ducks", NHL 07), Mannheim (away, STEA 56) in uniform 5
+# (blue, NHL 07). Uniform names (the new ones end in "(NHL 07)"), then the match start.
+nav 1000
+wait 4
+js oGameData.HomeTeam=0
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=56
+js OnAwayTeamChanged()
+wait 2
+js 'names '+oGameData.GetJerseyNames(0)+' | '+oGameData.GetJerseyNames(1)
+js oGameData.TeamJersey(0)=6
+js oGameData.TeamJersey(1)=5
+js 'labels '+sbJerseyNames(oGameData.GetJerseyNames(0).split(','), oGameData.GetJerseyLogos(0).split(',')).join(',')+' | '+sbJerseyNames(oGameData.GetJerseyNames(1).split(','), oGameData.GetJerseyLogos(1).split(',')).join(',')
+js 'jerseys '+oGameData.TeamJersey(0)+' '+oGameData.TeamJersey(1)
+click 740 525
+wait 40

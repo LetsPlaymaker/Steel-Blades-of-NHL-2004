@@ -1,0 +1,10 @@
+# Anaheim (home) in uniform 4 (the NHL 06 third jersey of the import test), match start.
+nav 1000
+wait 4
+js oGameData.HomeTeam=0
+js OnHomeTeamChanged()
+wait 2
+js oGameData.TeamJersey(0)=4
+js 'jersey '+oGameData.TeamJersey(0)
+click 740 525
+wait 45

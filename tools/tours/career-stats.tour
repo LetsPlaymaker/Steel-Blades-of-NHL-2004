@@ -1,0 +1,12 @@
+# Career statistics (StatsImport): the profile stats of a few players, read through the manage-rosters page
+# (roster slot -> GetPlayerRosterInfo -> player id -> FillPlayerProfileStatsGrid into the roster grid).
+# Run with the 2006/07 roster: Crosby 2005/06 PIT 81 GP 102 P, Jagr 2005/06 NYR 123 P, Thornton BOS-SJ.
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1114
+wait 5
+js var out=[];var want=/Crosby|Jagr|J. Thornton|Brodeur/;var row=function(r){var c=[];for(var x=0;x<8;x++)c.push(EARosterGridCtrl.GetCellDataFromLayer(r,x,0));return c.join('|')};var ids=[];for(var t=0;t<30;t++){drpTeam.Selected=t;rosterChanged();for(var r=0;r<45;r++){var s=row(r);if(want.test(s)){var ri=new PlayerRosterInfoObject();oGameManager.GetPlayerRosterInfo(aTeam[t*2],EARosterGridCtrl.GetCellDataFromLayer(r,0,1),ri);ids.push([s,ri.nPlayerID])}}};for(var i=0;i<ids.length;i++){try{oGameManager.InitPlayerProfileStatsGrid(ids[i][0].indexOf('|G|')>=0?3:0,EARosterGridCtrl);oGameManager.FillPlayerProfileStatsGrid(parseInt(ids[i][1]),1,EARosterGridCtrl);var rs=[];for(var r=0;r<25;r++){var c=row(r);if(c.replace(/\|/g,'')!='')rs.push(c)}out.push(ids[i][0]+' pid='+ids[i][1]+' => '+rs.slice(0,4).join(' / '))}catch(e){out.push('err '+e.message)}};'career '+out.join(' ;; ')
+shot career
+nav 1200

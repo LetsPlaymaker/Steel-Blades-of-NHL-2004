@@ -1,0 +1,12 @@
+# Centre ice texture test (hi-res L256): Pittsburgh (home, STEA 23) vs Anaheim. Frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=23
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=0
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+click 740 525
+wait 100

@@ -210,7 +210,6 @@ const char* IniPath()
 void ArrowInstall(bool steelBlades)
 {
     g_on = steelBlades;
-    LoadScreenInstall(steelBlades);
     const char* ini = IniPath();
     char colour[16] = {};
     GetPrivateProfileStringA("steelblades", "arrow", "red", colour, sizeof colour, ini);
@@ -267,6 +266,8 @@ std::wstring SteelBladesRulesScript()
 
 void OverlayDraw(IDirect3DDevice9Ex* dev)
 {
+    ScoreClockFrame();
+    ScoreClockOverlay(dev);
     FightOverlay(dev);
     if (!g_on) return;
     BYTE* puck = *reinterpret_cast<BYTE**>(0x79CB64);

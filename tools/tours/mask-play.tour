@@ -1,0 +1,12 @@
+# Goalie masks from NHL 07 (roster 2006/07): NY Rangers (home) vs Atlanta (away, shown in the walk-out), match start; frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=19
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=1
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+click 740 525
+wait 40

@@ -40,10 +40,64 @@ BOOL WINAPI TraceGetFileAttributesExW(LPCWSTR name, GET_FILEEX_INFO_LEVELS level
     return ok;
 }
 
+// STEELBLADES_TRACE_READS: reads of the game's sound archives (DITTIES.VIV, AUDPBPE.BIG, AUDRINKE.BIG, *.ASF) and the match overlays with the player pictures (UGI\GAMEDATA.VIV) that do not continue
+// the previous one, with their offset: which song or ditty is streamed when.
+decltype(&ReadFile) g_readFile;
+struct Traced
+{
+    HANDLE handle;
+    char name[24];
+    LONGLONG next;
+};
+Traced g_traced[32];
+SRWLOCK g_tracedLock = SRWLOCK_INIT;
+
+void TrackHandle(HANDLE h, LPCSTR name)
+{
+    if (!g_readFile || h == INVALID_HANDLE_VALUE || !name) return;
+    const char* base = strrchr(name, '\\');
+    base = base ? base + 1 : name;
+    size_t n = strlen(base);
+    if (!(_stricmp(base, "DITTIES.VIV") == 0 || _stricmp(base, "AUDPBPE.BIG") == 0 || _stricmp(base, "AUDRINKE.BIG") == 0 || _stricmp(base, "GAMEDATA.VIV") == 0 || (n > 4 && _stricmp(base + n - 4, ".ASF") == 0))) return;
+    AcquireSRWLockExclusive(&g_tracedLock);
+    for (auto& t : g_traced)
+        if (!t.handle || t.handle == h)
+        {
+            t.handle = h;
+            strncpy_s(t.name, base, _TRUNCATE);
+            t.next = -1;
+            break;
+        }
+    ReleaseSRWLockExclusive(&g_tracedLock);
+}
+
+BOOL WINAPI TraceReadFile(HANDLE h, LPVOID buf, DWORD len, LPDWORD got, LPOVERLAPPED ov)
+{
+    LONGLONG at = -1;
+    Traced* hit = nullptr;
+    AcquireSRWLockShared(&g_tracedLock);
+    for (auto& t : g_traced)
+        if (t.handle == h) hit = &t;
+    ReleaseSRWLockShared(&g_tracedLock);
+    if (hit)
+    {
+        if (ov) at = static_cast<LONGLONG>(ov->OffsetHigh) << 32 | ov->Offset;
+        else
+        {
+            LARGE_INTEGER zero{}, pos{};
+            if (SetFilePointerEx(h, zero, &pos, FILE_CURRENT)) at = pos.QuadPart;
+        }
+        if (at != hit->next) Log("read: %s at %lld (%lu bytes)", hit->name, at, len);
+        hit->next = at + len;
+    }
+    return g_readFile(h, buf, len, got, ov);
+}
+
 HANDLE WINAPI TraceCreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES sa, DWORD disp, DWORD flags, HANDLE tmpl)
 {
     HANDLE h = g_createFileA(name, access, share, sa, disp, flags, tmpl);
     DWORD err = GetLastError();
+    TrackHandle(h, name);
     Log("file: CreateFile %s access %lx disp %lu -> %s (%lu)", name ? name : "(null)", access, disp,
         h == INVALID_HANDLE_VALUE ? "FAIL" : "ok", h == INVALID_HANDLE_VALUE ? err : 0);
     SetLastError(err);
@@ -138,6 +192,8 @@ void InstallFileTrace()
     PatchImport(game, "KERNEL32.dll", "CreateFileA", reinterpret_cast<void*>(&TraceCreateFileA), reinterpret_cast<void**>(&g_createFileA));
     PatchImport(game, "KERNEL32.dll", "GetFileAttributesA", reinterpret_cast<void*>(&TraceGetFileAttributesA), reinterpret_cast<void**>(&g_getFileAttributesA));
     PatchImport(game, "KERNEL32.dll", "FindFirstFileA", reinterpret_cast<void*>(&TraceFindFirstFileA), reinterpret_cast<void**>(&g_findFirstFileA));
+    if (GetEnvironmentVariableA("STEELBLADES_TRACE_READS", nullptr, 0))
+        PatchImport(game, "KERNEL32.dll", "ReadFile", reinterpret_cast<void*>(&TraceReadFile), reinterpret_cast<void**>(&g_readFile));
     // Real originals for the late patches, so a module that is patched first still calls the system.
     HMODULE k32 = GetModuleHandleA("kernel32.dll");
     if (!g_createFileA) g_createFileA = reinterpret_cast<decltype(&CreateFileA)>(GetProcAddress(k32, "CreateFileA"));

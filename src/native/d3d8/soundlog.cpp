@@ -24,6 +24,81 @@ CoopFn g_coop;
 PlayFn g_play;
 SetFormatFn g_setFormat;
 SetVolumeFn g_setVolume;
+using PositionFn = HRESULT(STDMETHODCALLTYPE*)(IDirectSoundBuffer*, LPDWORD, LPDWORD);
+PositionFn g_position;
+bool g_warpSound;  // STEELBLADES_TIMEWARP=dsound (tests only): play positions advance at double speed
+
+// Test only: the reported play position runs twice as fast as the real one (one streaming buffer).
+HRESULT STDMETHODCALLTYPE HookPosition(IDirectSoundBuffer* b, LPDWORD play, LPDWORD write)
+{
+    DWORD p = 0, w = 0;
+    HRESULT hr = g_position(b, &p, &w);
+    static IDirectSoundBuffer* s_buffer;
+    static DWORD s_size, s_last, s_fake;
+    if (SUCCEEDED(hr))
+    {
+        if (b != s_buffer)
+        {
+            DSBCAPS caps{sizeof caps};
+            b->GetCaps(&caps);
+            s_buffer = b;
+            s_size = caps.dwBufferBytes ? caps.dwBufferBytes : 1;
+            s_last = s_fake = p;
+        }
+        DWORD delta = (p + s_size - s_last) % s_size;
+        s_last = p;
+        s_fake = (s_fake + 2 * delta) % s_size;
+        DWORD lead = (w + s_size - p) % s_size;
+        p = s_fake & ~3u;
+        w = (p + lead) % s_size;
+    }
+    if (play) *play = p;
+    if (write) *write = w;
+    return hr;
+}
+// Test only (STEELBLADES_CAPTURE_AUDIO=<file>): every block the game writes into a sound buffer, appended to
+// <file> as [u32 buffer number][u32 Hz][u16 channels][u16 bits][u32 bytes][u32 tick count][data]. A muted test can then show
+// that a sound was played (tools\scripts\audio_capture.py finds a clip in it).
+using UnlockFn = HRESULT(STDMETHODCALLTYPE*)(IDirectSoundBuffer*, LPVOID, DWORD, LPVOID, DWORD);
+UnlockFn g_unlock;
+FILE* g_capture;
+std::mutex g_captureLock;
+struct CapturedBuffer
+{
+    IDirectSoundBuffer* buffer;
+    DWORD number, rate;
+    WORD channels, bits;
+};
+std::vector<CapturedBuffer> g_captured;
+
+void CaptureWrite(const CapturedBuffer& b, const void* data, DWORD bytes)
+{
+    if (!data || !bytes) return;
+    fwrite(&b.number, 4, 1, g_capture);
+    fwrite(&b.rate, 4, 1, g_capture);
+    fwrite(&b.channels, 2, 1, g_capture);
+    fwrite(&b.bits, 2, 1, g_capture);
+    fwrite(&bytes, 4, 1, g_capture);
+    DWORD tick = GetTickCount();
+    fwrite(&tick, 4, 1, g_capture);
+    fwrite(data, 1, bytes, g_capture);
+}
+
+HRESULT STDMETHODCALLTYPE HookUnlock(IDirectSoundBuffer* b, LPVOID p1, DWORD n1, LPVOID p2, DWORD n2)
+{
+    {
+        std::lock_guard<std::mutex> lock(g_captureLock);
+        for (const auto& c : g_captured)
+            if (c.buffer == b)
+            {
+                CaptureWrite(c, p1, n1);
+                CaptureWrite(c, p2, n2);
+                break;
+            }
+    }
+    return g_unlock(b, p1, n1, p2, n2);
+}
+
 std::atomic<LONG> g_buffers, g_plays, g_failures;
 std::atomic<DWORD> g_lastSummary;
 
@@ -107,6 +182,14 @@ HRESULT STDMETHODCALLTYPE HookCreateBuffer(IDirectSound* ds, LPCDSBUFFERDESC d, 
         Patch(*out, 12, reinterpret_cast<void*>(&HookPlay), reinterpret_cast<void**>(&g_play));
         Patch(*out, 14, reinterpret_cast<void*>(&HookSetFormat), reinterpret_cast<void**>(&g_setFormat));
         Patch(*out, 15, reinterpret_cast<void*>(&HookSetVolume), reinterpret_cast<void**>(&g_setVolume));
+        if (g_warpSound && !primary) Patch(*out, 4, reinterpret_cast<void*>(&HookPosition), reinterpret_cast<void**>(&g_position));
+        if (g_capture && !primary && d && d->lpwfxFormat)
+        {
+            std::lock_guard<std::mutex> lock(g_captureLock);
+            g_captured.push_back({*out, static_cast<DWORD>(n), d->lpwfxFormat->nSamplesPerSec, d->lpwfxFormat->nChannels,
+                                  d->lpwfxFormat->wBitsPerSample});
+            Patch(*out, 19, reinterpret_cast<void*>(&HookUnlock), reinterpret_cast<void**>(&g_unlock));
+        }
     }
     return hr;
 }
@@ -229,6 +312,11 @@ HRESULT WINAPI HookDirectSoundCreate(const GUID* device, void** out, IUnknown* o
 
 void InstallSoundLog()
 {
+    char warp[8] = {};
+    g_warpSound = GetEnvironmentVariableA("STEELBLADES_TIMEWARP", warp, sizeof warp) && !strcmp(warp, "dsound");
+    char capture[MAX_PATH];
+    if (GetEnvironmentVariableA("STEELBLADES_CAPTURE_AUDIO", capture, MAX_PATH) && fopen_s(&g_capture, capture, "wb") == 0)
+        Log("sound: capturing every buffer write to %s (test)", capture);
     void* original = nullptr;
     if (PatchGameImport("DSOUND.dll", "#1", reinterpret_cast<void*>(&HookDirectSoundCreate), &original))
         g_create = reinterpret_cast<DirectSoundCreateFn>(original);

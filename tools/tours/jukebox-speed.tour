@@ -1,0 +1,80 @@
+# Imported song (NOFX, 117 s at 44.1 kHz): when does the jukebox move on? ~117 s = right speed, ~234 s = half speed.
+nav 1001
+wait 4
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top if (juke_song_title.innerText.indexOf('Imported')<0) oAudioInterface.MusicNext(); juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 1
+top window.sbT0=new Date().getTime(); 'start '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+wait 10
+top Math.round((new Date().getTime()-window.sbT0)/1000)+'s: '+juke_song_title.innerText+' / '+juke_song_artist.innerText

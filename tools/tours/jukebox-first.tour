@@ -1,0 +1,8 @@
+# EA Trax: the first song's chyron after the start (v1.1 soundtrack import: was "Imported Menu Tune" without artist).
+nav 1001
+wait 4
+top 'a: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top 'raw: '+window.external.GameInterface.AudioInterface.GetSongTitle()+' / '+window.external.GameInterface.AudioInterface.GetSongArtist()
+wait 10
+top 'b: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top 'raw: '+window.external.GameInterface.AudioInterface.GetSongTitle()+' / '+window.external.GameInterface.AudioInterface.GetSongArtist()

@@ -58,6 +58,37 @@ public sealed class VivArchive : IDisposable
         }
     }
 
+    /// <summary>Entries of an archive held in memory (archives nested in other archives).</summary>
+    public static List<VivEntry> Parse(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 16 || !(data[..4].SequenceEqual("BIGF"u8) || data[..4].SequenceEqual("BIG4"u8)))
+            throw new InvalidDataException("Not a BIGF archive.");
+        int count = checked((int)BinaryPrimitives.ReadUInt32BigEndian(data[8..]));
+        var entries = new List<VivEntry>(count);
+        int p = 16;
+        for (int i = 0; i < count; i++)
+        {
+            if (p + 9 > data.Length) throw new InvalidDataException($"BIGF table truncated at entry {i}.");
+            long offset = BinaryPrimitives.ReadUInt32BigEndian(data[p..]);
+            long size = BinaryPrimitives.ReadUInt32BigEndian(data[(p + 4)..]);
+            p += 8;
+            int end = data[p..].IndexOf((byte)0);
+            if (end < 0) throw new InvalidDataException($"BIGF: unterminated name at entry {i}.");
+            var name = Encoding.Latin1.GetString(data.Slice(p, end));
+            p += end + 1;
+            if (offset + size > data.Length) throw new InvalidDataException($"BIGF: entry '{name}' points past the end.");
+            entries.Add(new VivEntry(name, offset, size));
+        }
+        return entries;
+    }
+
+    public byte[] Read(VivEntry entry)
+    {
+        using var ms = new MemoryStream((int)entry.Size);
+        CopyTo(entry, ms);
+        return ms.ToArray();
+    }
+
     public void CopyTo(VivEntry entry, Stream destination)
     {
         _stream.Position = entry.Offset;

@@ -1,0 +1,12 @@
+# Commentary: the names the announcer can say (create player -> GetPrefabNamesList, pairs id,name).
+# Written to the log in chunks (lines "prefab names"), to be joined into one id/name list.
+nav 886
+wait 4
+nav 8887
+wait 6
+js var l=oCreatePlayerInterface.GetPrefabNamesList().split(',');'prefab count '+(l.length/2)+' first '+l.slice(0,20).join('|')
+js var l=oCreatePlayerInterface.GetPrefabNamesList().split(',');'prefab A '+l.slice(0,2000).join('|')
+js var l=oCreatePlayerInterface.GetPrefabNamesList().split(',');'prefab B '+l.slice(2000,4000).join('|')
+js var l=oCreatePlayerInterface.GetPrefabNamesList().split(',');'prefab C '+l.slice(4000,6000).join('|')
+js var l=oCreatePlayerInterface.GetPrefabNamesList().split(',');'prefab D '+l.slice(6000,8000).join('|')
+nav 1200

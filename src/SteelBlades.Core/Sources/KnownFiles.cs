@@ -9,6 +9,16 @@ public enum SourceKind
     CrackInstaller,
     RtPatchZip,
     SerialImage,
+    // Optional: the successors on the same engine. Their pictures fill gaps in NHL 2004.
+    // NHL 2005 disc 1 is recognised (so it is not reported as unknown) but not used.
+    Nhl05Disc1,
+    Nhl05Disc2,
+    Nhl06Disc,
+    Nhl07Disc,
+    // Optional: EA's roster updates. NHL 2004: a .ros (or the zip it came in), the last one is used;
+    // NHL 2005: db.viv (October 2004).
+    Nhl04RosterUpdate,
+    Nhl05RosterUpdate,
 }
 
 /// <summary>A game executable variant identified by its SHA-256.</summary>
@@ -22,6 +32,10 @@ public static class KnownFiles
 {
     public const string Disc1VolumeId = "NHL 2004 DISC 1";
     public const string Disc2VolumeId = "NHL 2004 DISC 2";
+    public const string Nhl05Disc1VolumeId = "NHL 2005 DISC 1";
+    public const string Nhl05Disc2VolumeId = "NHL 2005 DISC 2";
+    public const string Nhl06VolumeId = "NHL06";
+    public const string Nhl07VolumeId = "NHL07";
 
     public static readonly ExeVariant Retail10 = new(
         "retail-1.0", "df96a45843bb30e266113feb38de18985ec8b2f0565b2533d96c96257277d4ab",
@@ -39,6 +53,18 @@ public static class KnownFiles
 
     public static ExeVariant? IdentifyExe(string sha256) =>
         ExeVariants.FirstOrDefault(v => v.Sha256.Equals(sha256, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>EA's NHL 2004 roster updates (.ros, SHA-256) and the month of each, in order.</summary>
+    public static readonly IReadOnlyList<(string Sha256, string Month)> Nhl04RosterUpdates =
+    [
+        ("72387f2117d584c1e4bcfcb0d9f6647d0c950a5d6142c590208fa10bc4050ffa", "2003-12"),
+        ("062d252bfded9608026fea9de36ac73a830aabe097c0c21834aebc7f9ec05876", "2004-01"),
+        ("6d1d7a5275889f46a0bf9af3f2fdd0bf6ec454cae86e7802eb193af390f43556", "2004-02"),
+        ("1c571bccf7873db5ef23d7964ab4bc468f4fe91b664c2049d7b9d52f2b73dd1e", "2004-03"),
+    ];
+
+    /// <summary>EA's NHL 2005 roster update of October 2004 (db.viv, SHA-256).</summary>
+    public const string Nhl05RosterUpdate = "ba3ce7eb1f3c038915b61acd13d176e98b37ec78af3ed34d6f163f505e25a183";
 
     public static readonly IReadOnlyDictionary<string, string> RtPatchFiles = new Dictionary<string, string>
     {

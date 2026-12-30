@@ -48,12 +48,61 @@ You also need the game's **serial number** (20 characters, from the box or the m
 Why a version 1.04 executable without copy protection: the retail `nhl2004.exe` is protected with
 SafeDisc 2, whose driver does not run on Windows 10 or 11 any more.
 
+### Optional: NHL 2005, NHL 06 and NHL 07
+
+NHL 2005, NHL 06 and NHL 07 (PC) run on the same engine. If you also put their disc images into DISCS,
+the launcher takes from them what NHL 2004 lacks (nothing of these games is included either). Each one
+is optional; any combination works:
+
+| File | What it adds |
+|---|---|
+| NHL 2005 **disc 2** as ISO or BIN/CUE (volume name `NHL 2005 DISC 2`) | about 300 player photos for players without one, the 2004/05 rosters |
+| NHL 2005 **disc 1** as ISO or BIN/CUE (volume name `NHL 2005 DISC 1`, together with disc 2) | about 30 jerseys of 2004/05 (national teams, German clubs, Anaheim), the goalie masks and 3D faces of 2004/05, HD centre ice of 2004/05 |
+| NHL 06 as an ISO image (volume name `NHL06`) | over 100 extra jerseys (vintage, national teams, European clubs) with menu previews, the 2005/06 rosters, goalie masks, 3D faces |
+| NHL 07 as an ISO image (volume name `NHL07`, US or European DVD) | about 90 more player photos, about 40 jerseys (Anaheim's 2006 "Ducks" set, European clubs' 2006/07 designs), the 2006/07 rosters with Anaheim's new 2006 logo (centre ice, puck, menus), goalie masks, 3D faces |
+
+One NHL 07 DVD is enough: the US and the European DVD carry the same game data. With all of them a team has
+up to 15 jerseys (NHL 2004 stopped at 10); imported ones show their source game, e.g. "Vintage 8 (NHL 06)".
+
+EA's own roster updates can go into `DISCS` too, as they were released (the zip or the file inside):
+
+| File | What it adds |
+|---|---|
+| NHL 2004 roster update (`NHL2004MarRoster.zip` or the `.ros`; December to March, the latest is used) | a season of its own, "2003/04 update": trades up to the March 2004 deadline, over 100 rookies and call-ups |
+| NHL 2005 roster update (`db.viv`, October 2004) | the 2004/05 rosters with the summer 2004 signings |
+
+Each game came out before that season's rookies had joined the players' union. Steel Blades adds the top rookies
+it lacks from the next game, with their data from there: Crosby, Ovechkin, Phaneuf, Vanek, Prucha, Carter,
+Richards, Lundqvist, Steen and Jussi Jokinen in 2005/06, Kopitar in 2006/07.
+
+Each season also brings the career statistics of its own game, matched to its players (the game shows the
+seasons up to 2002/03, as it believes it is 2003/04). The announcer (Jim Hughson) says the names he recorded
+for NHL 2004 and, with NHL 06 among the sources, for NHL 06. That covers every dressed player of 2004/05,
+all but five of 2005/06 (Crosby and Ovechkin among them) and 85 % of 2006/07. Other players are called by
+their surname when he recorded it, or stay unnamed. NHL 07 has those names, but in another announcer's voice.
+NHL 04 Classic · Advanced → Commentary shows, for the chosen season, who is named and who is not. There you also
+pick the arena announcer: NHL 2004's, **German (NHL 06/07)** (announcements, numbers and over 3300 names in German)
+or **English (NHL 06/07)** (NHL 2004's own announcer with about 2100 more names, Crosby and Ovechkin among them).
+
+Choose the roster season under NHL 04 Classic · Advanced → Rosters (2003/04 original, 2003/04 update, 2004/05, 2005/06, 2006/07);
+it applies to both games. Each season keeps its own saved games, because a saved season refers to the
+players of its roster. Goalies wear the masks of the season: 2004/05, 2005/06 and 2006/07 those of NHL 2005,
+NHL 06 and NHL 07 (about 60 goalies without a mask of their own in NHL 2004 get one).
+Players without their own 3D face in NHL 2004 get the one from NHL 2005, NHL 06 or NHL 07, matched by name
+(about 400 per season, including NHL 2004 players who only had a generic head). The face is converted
+onto one of NHL 2004's head models, so the head shape is the same for all of them.
+
+The same discs bring their EA Trax menu songs (NHL 2005: 9, NHL 06: 13, NHL 07: 17). Pick the soundtrack
+under Advanced → Soundtrack: NHL 2004's own, one of the others, or all of them; skip through the songs in
+the game's EA Trax player. The soundtrack is the menu music: during a match (intro, stoppages, goals) the
+arena plays NHL 2004's own clips.
+
 ## Requirements
 
 - Windows 10 or 11, 64-bit. No .NET installation and no administrator rights needed.
 - A graphics card with Direct3D 9 (any PC from the last 15 years). On the development PC the game
   ran at 160 fps and more in 4K.
-- About 1.5 GB free in the launcher's folder.
+- About 1.5 GB free in the launcher's folder (about 2 GB with the NHL 05/06/07 extras).
 
 ## Portable
 
@@ -61,6 +110,15 @@ Everything stays in the launcher's folder: the built game (`work\`), settings, s
 Your Documents folder is not touched. The only thing outside: the game keeps a few of its own
 options in the registry under `HKEY_CURRENT_USER\Software` (as it always did), no administrator rights needed.
 **Delete the folder to remove everything.**
+
+## Reporting problems
+
+Please open an issue on the [Issues](../../issues/new/choose) page and attach the **log** of the
+session: press **Log** on the launcher's settings page (it opens the log of the game you played last),
+or take `steelblades-d3d8.log` from `work\profiles\classic\game\` (NHL 04 Classic) or
+`work\profiles\steelblades\game\` (Steel Blades). If the game crashed, the log ends with `crash:` lines
+that show where. Also tell us what you did just before, your Windows version, graphics card and
+screen resolution, and which pad you use.
 
 ## How it works
 
@@ -86,7 +144,7 @@ You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download) and V
 ```bash
 git clone https://github.com/LetsPlaymaker/Steel-Blades-of-NHL-2004.git
 cd Steel-Blades-of-NHL-2004
-bash tools/release/make-release.sh 1.0      # Git Bash: builds d3d8.dll and the launcher package
+bash tools/release/make-release.sh 1.1      # Git Bash: builds d3d8.dll and the launcher package
 ```
 
 The package lands in `release/`. For development: `src/native/d3d8/build.cmd` builds the renderer

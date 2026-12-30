@@ -1,0 +1,25 @@
+# 15 jerseys per team (v1.1): Dallas (home) in its 13th jersey (variant 12, file uni1047 via jerseyslots.cpp),
+# Vancouver (away) in its 11th (variant 10, uni1140). Lists both teams' names and previews, then plays.
+nav 1000
+wait 4
+js oGameData.HomeTeam=9
+js OnHomeTeamChanged()
+wait 2
+js 'dal names '+oGameData.GetJerseyNames(0)
+js 'dal logos '+oGameData.GetJerseyLogos(0)
+js oGameData.AwayTeam=28
+js OnAwayTeamChanged()
+wait 2
+js 'away '+oGameData.AwayTeam
+js 'van names '+oGameData.GetJerseyNames(1)
+js 'van logos '+oGameData.GetJerseyLogos(1)
+js oGameData.TeamJersey(0)=12
+js oGameData.TeamJersey(1)=10
+js 'jerseys '+oGameData.TeamJersey(0)+' '+oGameData.TeamJersey(1)
+js showUniform()
+wait 3
+js 'shown '+homeJerseyName.innerText+' / '+awayJerseyName.innerText
+shot uniforms15
+wait 2
+click 740 525
+wait 45

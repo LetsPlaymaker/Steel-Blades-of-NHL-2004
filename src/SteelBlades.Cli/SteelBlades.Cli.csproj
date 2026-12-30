@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>steelblades</AssemblyName>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WPF only for its image codecs (JPEG) in the NHL 05/06 import -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
     <!-- The announcer, as next to the launcher (files/voice) -->
@@ -13,5 +15,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SteelBlades.Core/SteelBlades.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UseWPF drops System.IO from the implicit usings -->
+    <Using Include="System.IO" />
   </ItemGroup>
 </Project>

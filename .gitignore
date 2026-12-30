@@ -12,7 +12,7 @@ DISCS/
 steelblades.local.json
 # Generated: built game, saves, logs, build output, release packages
 work/
-release/
+/release/
 bin/
 obj/
 *.user

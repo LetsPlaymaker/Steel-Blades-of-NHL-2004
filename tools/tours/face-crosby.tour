@@ -1,0 +1,13 @@
+# 3D face prototype: Sidney Crosby (ART_ 5720, roster 2006/07) with a head converted from NHL 07.
+# NY Rangers (home) vs Pittsburgh (away, STEA 23: shown in the walk-out); frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=19
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=23
+js OnAwayTeamChanged()
+wait 2
+js 'teams '+oGameData.HomeTeam+' '+oGameData.AwayTeam
+click 740 525
+wait 200

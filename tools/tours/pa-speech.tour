@@ -1,0 +1,6 @@
+# Rink announcer / play-by-play: a match with the default teams; with STEELBLADES_TRACE_FILES + _READS the log
+# shows the reads of AUDPBPE.BIG and AUDRINKE.BIG (speech-de on or off in launcher.json).
+nav 1000
+wait 4
+click 740 525
+wait 150

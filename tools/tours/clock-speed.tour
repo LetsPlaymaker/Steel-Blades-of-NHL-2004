@@ -1,0 +1,6 @@
+# Game speed: a default match, the clock logged every 2 s (STEELBLADES_LOG_CLOCK=1). With
+# STEELBLADES_TIMEWARP=tgt|gtc|qpc|tsc one time source runs at double speed (timing.cpp).
+nav 1000
+wait 4
+click 740 525
+wait 150

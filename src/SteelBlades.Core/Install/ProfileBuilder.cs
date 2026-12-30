@@ -46,9 +46,12 @@ public static partial class ProfileBuilder
         {
             var dst = Path.Combine(partial, o.Path);
             Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-            File.WriteAllBytes(dst, o.Bytes);
-            manifest.Entries.Add(new ManifestEntry(o.Path, o.Bytes.Length,
-                Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(o.Bytes)), o.Origin));
+            // Large overlay files (the extended commentary bank, 250 MB) are linked like the base files;
+            // the import writes them as new files, so a link never sees a later change.
+            if (o.SourceFile is not null && !(o.Length > 64 << 20 && CreateHardLink(dst, o.SourceFile, IntPtr.Zero)))
+                File.Copy(o.SourceFile, dst, overwrite: true);
+            else File.WriteAllBytes(dst, o.Bytes);
+            manifest.Entries.Add(new ManifestEntry(o.Path, o.Length, o.Sha256, o.Origin));
         }
 
         Directory.CreateDirectory(ws.ProfileDir(profile));

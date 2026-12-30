@@ -1,0 +1,6 @@
+# Which sound the match intro streams (STEELBLADES_TRACE_FILES=1 STEELBLADES_TRACE_READS=1): reads of
+# DITTIES.VIV / *.ASF with their offset, mapped to ditties.viv entries afterwards.
+nav 1000
+wait 4
+click 740 525
+wait 90

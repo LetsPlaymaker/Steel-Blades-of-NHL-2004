@@ -490,6 +490,12 @@ bool CameraFightScreenX(const float p[3], float* x)
 
 const float* __stdcall CameraAdjustView(BYTE* viewport, const float* m)
 {
+    // Classic: only notes that a match is drawn (corner overlays, device8.cpp HudCorner); the view stays
+    if (!g_sideCam && !g_testAngleSet)
+    {
+        if (IsMainView(viewport) && m[6] >= 0.05f) g_matchFrame = g_frames;
+        return m;
+    }
     // fight camera (Blades of Steel): the game's fight views may look level or up, so this comes
     // before the "looks down at the ice" test; HUD viewports have an identity view (no offset)
     float fov = *reinterpret_cast<const float*>(viewport + 0x108);
@@ -616,14 +622,21 @@ void CameraInstall()
     GetModuleFileNameA(reinterpret_cast<HMODULE>(&__ImageBase), path, MAX_PATH);
     g_sideCam = strstr(_strlwr(path), "\\profiles\\steelblades\\") != nullptr ||
                 GetEnvironmentVariableA("STEELBLADES_SIDECAM", nullptr, 0) != 0;
-    if (!g_testAngleSet && !g_sideCam) return;
+    LoadScreenInstall(true);  // both games: shorter bar, waits for a button (loadscreen.cpp)
+    ScoreClockInstall();      // both games: the score clock design (clock.cpp)
+    static const BYTE entry[] = {0x56, 0x8B, 0x74, 0x24, 0x08};
+    if (!g_testAngleSet && !g_sideCam)
+    {
+        // Classic: the view hook only tells when a match is drawn (CameraInMatch)
+        InstallHook(0x61F3C0, entry, sizeof entry, reinterpret_cast<void*>(&SetViewHook), "match view (classic: observe only)");
+        return;
+    }
     DWORD n = GetModuleFileNameA(reinterpret_cast<HMODULE>(&__ImageBase), g_voicePath, MAX_PATH);
     while (n > 0 && g_voicePath[n - 1] != '\\') n--;
     g_voicePath[n] = 0;
     strcat_s(g_voicePath, "steelblades\\voice1.wav");
     Log("camera: Steel Blades side view %s", g_sideCam ? "on" : "off (test angle only)");
     ArrowInstall(g_sideCam);
-    static const BYTE entry[] = {0x56, 0x8B, 0x74, 0x24, 0x08};
     InstallHook(0x61F3C0, entry, sizeof entry, reinterpret_cast<void*>(&SetViewHook), "camera (side view turn)");
     static const BYTE stepEntry[] = {0xA1, 0x90, 0x3D, 0x7B, 0x00};
     if (g_sideCam && !g_testAngleSet)
@@ -719,9 +732,36 @@ void UpdateCommentaryHold()
     HoldCommentary((g_awaitTurn || g_turnStart) && !menu);
 }
 
+// The game's sound options (0-100) when a match begins: a player log then shows a muted commentary.
+void LogSoundOptionsAtMatchStart()
+{
+    // once per change of the values (CameraInMatch flickers during a match start)
+    static bool inMatch;
+    static int lastPbp = -1, lastRink = -1;
+    bool now = CameraInMatch();
+    if (now && !inMatch && (*SpeechOption[0] != lastPbp || *SpeechOption[1] != lastRink))
+    {
+        lastPbp = *SpeechOption[0];
+        lastRink = *SpeechOption[1];
+        Log("sound options: play-by-play %d, rink announcer %d%s", *SpeechOption[0], *SpeechOption[1], g_speechHeld ? " (held for the turn)" : "");
+        if (GetEnvironmentVariableA("STEELBLADES_DUMP_OPTIONS", nullptr, 0))
+        {
+            const BYTE* o = reinterpret_cast<const BYTE*>(0x78D450);
+            for (int row = 0; row < 0x180; row += 32)
+            {
+                char hex[72] = {};
+                for (int i = 0; i < 32; i++) sprintf_s(hex + 2 * i, 3, "%02x", o[row + i]);
+                Log("options %08x: %s", 0x78D450 + row, hex);
+            }
+        }
+    }
+    inMatch = now;
+}
+
 void CameraFrame()
 {
     g_frames++;
+    LogSoundOptionsAtMatchStart();
     if (g_sideCam && !g_testAngleSet) UpdateCommentaryHold();
     FightFrame();
     if (g_sideCam) ShortenPeriodForTest();

@@ -1,0 +1,12 @@
+# Commentary names test (pbp_add.py bank, STEELBLADES_CAPTURE_AUDIO): Pittsburgh vs Washington, no shots (a shot
+# stops the game's sound), just a long stretch of play.
+nav 1000
+wait 4
+js oGameData.HomeTeam=23
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=29
+js OnAwayTeamChanged()
+wait 2
+click 740 525
+wait 200

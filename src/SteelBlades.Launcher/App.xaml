@@ -12,6 +12,7 @@
         <SolidColorBrush x:Key="Blood" Color="#C8102E" />
         <SolidColorBrush x:Key="Good" Color="#5FD08A" />
         <SolidColorBrush x:Key="Warn" Color="#F0B44C" />
+        <SolidColorBrush x:Key="Ink" Color="#06121F" />
 
 
 
@@ -130,10 +131,17 @@
             <Setter Property="BorderBrush" Value="{StaticResource Ice}" />
             <Setter Property="Template">
                 <Setter.Value>
+                    <!-- Tag (a double 0..1) fills the button with yellow from the left: the game is starting. -->
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <Grid>
+                            <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4" />
+                            <Border Background="{StaticResource Warn}" CornerRadius="4" RenderTransformOrigin="0,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform ScaleX="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=0, TargetNullValue=0}" />
+                                </Border.RenderTransform>
+                            </Border>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="b" Property="Background" Value="#B5DBF8" />

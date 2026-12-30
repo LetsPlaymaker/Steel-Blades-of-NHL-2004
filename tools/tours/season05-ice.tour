@@ -1,0 +1,12 @@
+# Roster season 2004/05 with NHL 2005 disc 1 (import v39): Dallas (home) vs New Jersey, match start for the
+# centre ice of 2004/05, the gold shield, goalie masks and 3D faces. Frames via STEELBLADES_CAPTURE_FRAMES.
+nav 1000
+wait 4
+js oGameData.HomeTeam=9
+js OnHomeTeamChanged()
+wait 2
+js oGameData.AwayTeam=17
+js OnAwayTeamChanged()
+wait 2
+click 740 525
+wait 70

@@ -1,0 +1,10 @@
+# 3D face prototype: open Sidney Crosby (SPBT.INDX 3308, roster 2006/07) in the player editor, whose 3D view
+# shows his head from the front. Frames via STEELBLADES_CAPTURE_FRAMES.
+nav 886
+wait 4
+js 'edit '+window.external.GameInterface.LeagueServerInterface.LeagueDispatch.ManagerInterface.CreatePlayerInterface.Edit(3308)
+js System.GUI.navigate('8890')
+wait 8
+shot edit
+js 'editing '+oCreatePlayerInterface.IsEditing()+' head '+oCreatePlayerInterface.HeadType+' pbp '+oCreatePlayerInterface.PBPIndex
+wait 10

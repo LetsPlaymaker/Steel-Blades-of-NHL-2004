@@ -1,0 +1,41 @@
+# EA Trax player: titles and artists of all songs, incl. those in USER\menu tunes (v1.1 music import).
+nav 1001
+wait 4
+top 'song 0: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 1: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 2: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 3: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 4: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 5: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 6: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 7: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 8: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 9: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 10: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 11: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+top oAudioInterface.MusicNext(); 'x'
+wait 2
+top 'song 12: '+juke_song_title.innerText+' / '+juke_song_artist.innerText
+shot jukebox

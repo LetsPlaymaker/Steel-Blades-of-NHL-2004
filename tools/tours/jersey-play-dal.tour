@@ -1,0 +1,14 @@
+# Dallas (home) in uniform 8 (Cleveland Barons from NHL 06), Canada (away) in uniform 4 (NHL 06 red), match start.
+nav 1000
+wait 4
+js oGameData.HomeTeam=9
+js OnHomeTeamChanged()
+wait 2
+js oGameData.TeamJersey(0)=8
+js oGameData.AwayTeam=36
+js OnAwayTeamChanged()
+wait 2
+js oGameData.TeamJersey(1)=4
+js 'jerseys '+oGameData.TeamJersey(0)+' '+oGameData.TeamJersey(1)
+click 740 525
+wait 45

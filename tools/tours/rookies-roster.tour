@@ -1,0 +1,12 @@
+# Rookie additions (RosterAdditions): the manage-rosters grid of each team, rows with an added rookie.
+# Run with the 2005/06 roster: Crosby (PIT), Ovechkin (WSH), Lundqvist (NYR) ...
+nav 1001
+click 380 157
+click 500 488
+wait 10
+nav 1114
+wait 5
+js var row=function(r){var c=[];for(var x=0;x<8;x++)c.push(EARosterGridCtrl.GetCellDataFromLayer(r,x,0));return c.join('|')}; 'grid0 '+row(0)+' / '+row(1)+' / '+row(2)
+js var hits=[];var want=/Crosby|Ovechkin|Phaneuf|Vanek|Prucha|Carter|Richards|Lundqvist|Steen|Jokinen|Lemieux/;for(var t=0;t<40;t++){try{drpTeam.Selected=t;rosterChanged();}catch(e){break}for(var r=0;r<45;r++){var s=[];for(var x=0;x<8;x++)s.push(EARosterGridCtrl.GetCellDataFromLayer(r,x,0));s=s.join('|');if(want.test(s))hits.push(t+': '+s)}};'hits '+hits.join(' ;; ')
+shot rookies
+nav 1200

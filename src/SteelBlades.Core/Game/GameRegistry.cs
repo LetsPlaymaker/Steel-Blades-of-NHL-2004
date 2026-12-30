@@ -55,6 +55,11 @@ public static class GameRegistry
         // HKEY_CURRENT_USER itself.
         using var k = Registry.CurrentUser.CreateSubKey(GameKey);
         k.SetValue("TitleUrl", skipIntros ? @"nhl\html\quick_intro.html" : @"nhl\html\intro.html", RegistryValueKind.String);
+        // Another NHL 2004 installation or mod (NHL 2004 Rebuilt) may have put its own pages here; once it
+        // is uninstalled the game hangs on a hidden browser error with a black menu (player report 28.12.2026).
+        // d3d8.dll checks them too (registry.cpp).
+        k.SetValue("MainUrl", @"common\html\main_menu.html", RegistryValueKind.String);
+        k.SetValue("ReturnUrl", @"nhl\html\return.html", RegistryValueKind.String);
     }
 
     /// <summary>Uppercase, without separators. The exact format the game expects is unverified.</summary>

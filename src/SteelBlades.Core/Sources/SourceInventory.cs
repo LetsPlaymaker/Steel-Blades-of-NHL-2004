@@ -33,14 +33,26 @@ public sealed class SourceInventory
             {
                 switch (ext)
                 {
-                    case ".iso":
+                    case ".iso" or ".bin":
                         var vol = IsoImage.TryReadVolumeId(path);
-                        if (vol == KnownFiles.Disc1VolumeId) inv.Files.Add(new(SourceKind.Disc1Iso, path, vol));
-                        else if (vol == KnownFiles.Disc2VolumeId) inv.Files.Add(new(SourceKind.Disc2Iso, path, vol));
-                        else inv.Problems.Add($"Unknown ISO '{Path.GetFileName(path)}' (volume '{vol}').");
+                        SourceKind? kind = vol switch
+                        {
+                            KnownFiles.Disc1VolumeId => SourceKind.Disc1Iso,
+                            KnownFiles.Disc2VolumeId => SourceKind.Disc2Iso,
+                            KnownFiles.Nhl05Disc1VolumeId => SourceKind.Nhl05Disc1,
+                            KnownFiles.Nhl05Disc2VolumeId => SourceKind.Nhl05Disc2,
+                            KnownFiles.Nhl06VolumeId => SourceKind.Nhl06Disc,
+                            KnownFiles.Nhl07VolumeId => SourceKind.Nhl07Disc,
+                            _ => null,
+                        };
+                        if (kind is { } k) inv.Files.Add(new(k, path, vol!));
+                        else if (vol is not null || ext == ".iso") inv.Problems.Add($"Unknown disc image '{Path.GetFileName(path)}' (volume '{vol}').");
                         break;
                     case ".zip":
                         inv.ClassifyZip(path);
+                        break;
+                    case ".ros" or ".viv":
+                        using (var s = File.OpenRead(path)) inv.ClassifyRosterUpdate(path, Path.GetFileName(path), s);
                         break;
                     case ".exe":
                         if (ExeExtractor.TryExtractFromCrackInstaller(path) is { } v)
@@ -63,6 +75,25 @@ public sealed class SourceInventory
         return inv;
     }
 
+    /// <summary>EA's roster updates, by hash. Detail: "entry|month" (the entry inside a zip, or the file name).</summary>
+    private bool ClassifyRosterUpdate(string path, string entry, Stream content)
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(content));
+        if (KnownFiles.Nhl04RosterUpdates.FirstOrDefault(u => u.Sha256 == hash) is { Month: not null } u04)
+        {
+            Files.Add(new(SourceKind.Nhl04RosterUpdate, path, $"{entry}|{u04.Month}"));
+            return true;
+        }
+        if (hash == KnownFiles.Nhl05RosterUpdate)
+        {
+            Files.Add(new(SourceKind.Nhl05RosterUpdate, path, $"{entry}|2004-10"));
+            return true;
+        }
+        if (entry.EndsWith(".ros", StringComparison.OrdinalIgnoreCase))
+            Problems.Add($"Unknown roster update '{Path.GetFileName(path)}' (sha256 {hash}).");
+        return false;
+    }
+
     private void ClassifyZip(string path)
     {
         using var zip = ZipFile.OpenRead(path);
@@ -77,6 +108,11 @@ public sealed class SourceInventory
             else
                 Problems.Add($"'{Path.GetFileName(path)}' contains an unknown nhl2004.exe (sha256 {hash}).");
             return;
+        }
+        foreach (var e in zip.Entries.Where(e => e.Name.EndsWith(".ros", StringComparison.OrdinalIgnoreCase) || e.Name.Equals("db.viv", StringComparison.OrdinalIgnoreCase)))
+        {
+            using var s = e.Open();
+            if (ClassifyRosterUpdate(path, e.FullName, s)) return;
         }
         var rtps = zip.Entries.Where(e => e.Name.EndsWith(".RTP", StringComparison.OrdinalIgnoreCase)).ToList();
         if (rtps.Count > 0)

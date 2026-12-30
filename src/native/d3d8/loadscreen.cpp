@@ -1,4 +1,4 @@
-// Steel Blades d3d8.dll: the loading screen before a match (Steel Blades profile only).
+// Steel Blades d3d8.dll: the loading screen before a match (both games, Classic and Steel Blades).
 //
 // The screen shows a photo of the game setup page with team cards, key players and a legend, and
 // in the middle the loading bar of CLoadBarCircle (fe/loadbar, 0x6C3020). Two changes:

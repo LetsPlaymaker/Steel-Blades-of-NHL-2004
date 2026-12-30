@@ -2,12 +2,45 @@ using System.Text;
 
 namespace SteelBlades.Core.Install;
 
-/// <summary>A file a profile adds or replaces on top of the base installation.</summary>
-public sealed record OverlayFile(string Path, byte[] Bytes, string Origin);
+/// <summary>
+/// A file a profile adds or replaces on top of the base installation: given as bytes, or as a file
+/// on disk with its known SHA-256 (large files from the NHL 05/06 import are only read when copied).
+/// </summary>
+public sealed class OverlayFile
+{
+    private byte[]? _bytes;
+    private string? _sha256;
+
+    public OverlayFile(string path, byte[] bytes, string origin)
+    {
+        Path = path;
+        _bytes = bytes;
+        Origin = origin;
+    }
+
+    private OverlayFile(string path, string sourceFile, string sha256, string origin)
+    {
+        Path = path;
+        SourceFile = sourceFile;
+        _sha256 = sha256;
+        Origin = origin;
+    }
+
+    public static OverlayFile FromFile(string path, string sourceFile, string sha256, string origin) => new(path, sourceFile, sha256, origin);
+
+    public string Path { get; }
+    public string Origin { get; }
+    /// <summary>The file the content comes from, when not given as bytes.</summary>
+    public string? SourceFile { get; }
+    public byte[] Bytes => _bytes ??= File.ReadAllBytes(SourceFile!);
+    public long Length => _bytes?.Length ?? new FileInfo(SourceFile!).Length;
+    public string Sha256 => _sha256 ??= Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Bytes));
+}
 
 /// <summary>
 /// The Steel Blades files every profile gets on top of the original game files.
-/// All of them are written by this project; none comes from EA or from fan projects.
+/// All of them are written by this project; none comes from EA or from fan projects, except the
+/// optional pictures converted from the player's own NHL 05/06 discs (<see cref="Legacy.LegacyImport"/>).
 /// </summary>
 public static class ProfileOverlay
 {
@@ -35,6 +68,7 @@ public static class ProfileOverlay
                 .GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
                 .Select(g => Patch(ws, g.Key, [.. g.SelectMany(f => f.Edits)])),
             .. profile == GameProfile.SteelBlades ? Voices(sourceFolder) : [],
+            .. Legacy.LegacyImport.Overlay(ws, profile),
         ];
     }
 
@@ -192,7 +226,13 @@ public static class ProfileOverlay
              "function DropScreen()\r\n{\r\n" +
              "\tif (!window.external.GameInterface.IsMainLoaded())\r\n" +
              "\t{\r\n\t\tsetTimeout(\"DropScreen()\", 100);\r\n\t\treturn;\r\n\t}\r\n" +
-             "\twindow.external.GameInterface.TitleComplete();\r\n}")]),
+             "\twindow.external.GameInterface.TitleComplete();\r\n}"),
+         // The title picture was the page's tiled background. Until the menu zoom reaches the new page
+         // (a moment) the view is 1920x1440 or larger at 100 %, and it showed six times side by side
+         // (player report 28.12.2026). As one picture over the whole page it looks the same at any zoom.
+         new("<body onload=\"Loadpage()\" background='../images2/backgrounds/title.jpg' marginwidth=\"0\" marginheight=\"0\">",
+             "<body onload=\"Loadpage()\" bgcolor=\"black\" scroll=\"no\" marginwidth=\"0\" marginheight=\"0\">\r\n" +
+             "<img src='../images2/backgrounds/title.jpg' style=\"position:absolute;left:0px;top:0px;width:100%;height:100%;\">")]),
         // These pages build the player-profile box (player_profile.js), which needs ComboBox.js, but
         // never load it. The page script stopped with "ComboBox is undefined", the menu never
         // finished navigating and ignored every later click: the player was stuck on the screen.
@@ -271,7 +311,10 @@ public static class ProfileOverlay
         new(@"fe\COMMON\css\main_menu.css",
         [new("url('C:/Program Files/EA SPORTS/NHL 2003/fe/COMMON/images/framework/transparent.gif')",
              "url('../images/framework/transparent.gif')"),
-         FrameBHeight("frame_b"), FrameBHeight("frame_b1"), FrameBHeight("frame_b2")]),
+         FrameBHeight("frame_b"), FrameBHeight("frame_b1"), FrameBHeight("frame_b2"),
+         // The X (quit, 43x59 at y 0) lay under top_cmds_box (z-index 4 from y 30), the invisible box of the
+         // online logout link: its lower half took the clicks (player report 28.12.2026, "the X is hard to hit").
+         new("#btn_quit\r\n{\r\n\tz-index: \t3;", "#btn_quit\r\n{\r\n\tz-index: \t5;")]),
         // The news ticker asked EA's servers (long gone) for headlines. Offline the host URL is
         // undefined and the request went to "undefinedundefinedeaso/...". Without a host the
         // request is now skipped; the ticker stays empty as it did whenever the server failed.
@@ -291,6 +334,10 @@ public static class ProfileOverlay
              "<img id=\"screen_bg\" src=\"../../nhl/images/background/transparent.gif\""),
             new("top: 81px;\" src=\"../../nhl/images2/backgrounds/main_menu_background_right.jpg\"",
              "top: 81px;\" src=\"../../nhl/images/background/transparent.gif\""),
+            // The tooltip line beside the X is a read-only textarea that blurs itself when focused; a click
+            // still left its text caret blinking as a silver line (player report 28.12.2026). It can no longer
+            // take the focus.
+            new("<textarea tabindex=-1 hidefocus  rows=\"2\" id=\"tool_tip_box\"", "<textarea tabindex=-1 hidefocus unselectable=\"on\" onmousedown=\"return false;\" rows=\"2\" id=\"tool_tip_box\""),
         ]),
         // Options > Display: the game's resolution list (640x480 .. 1600x1200) has no effect, since
         // d3d8.dll renders matches at the size set in the launcher (patches.cpp, GameResolution).

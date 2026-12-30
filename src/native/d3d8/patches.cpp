@@ -230,6 +230,7 @@ int TakeSimSteps()
 void InstallGamePatches()
 {
     CameraInstall();
+    MusicInstall();
     static const BYTE perspectiveEntry[] = {0xD9, 0x05, 0x48, 0xD6, 0x72, 0x00};
     if (DisplayAspect() > 1.34)
         HookFunction(0x61ECC0, perspectiveEntry, sizeof perspectiveEntry, reinterpret_cast<void*>(&PerspectiveHook), "widescreen (Hor+)");

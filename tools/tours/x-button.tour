@@ -1,0 +1,4 @@
+# Main menu X (quit): which element is on top at its upper and lower half; the tooltip box must not take the focus.
+wait 3
+top 'upper: '+document.elementFromPoint(778,15).id+', lower: '+document.elementFromPoint(778,48).id+', lower-left: '+document.elementFromPoint(760,50).id
+top 'tooltip unselectable: '+tool_tip_box.unselectable

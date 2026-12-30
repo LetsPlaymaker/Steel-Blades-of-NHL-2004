@@ -1,0 +1,10 @@
+# Dynasty setup: Starting Rosters shows the loaded roster season (v1.1).
+nav 1008
+wait 3
+click 373 477
+wait 4
+js 'list '+oLeagueCreate.GetRosterTypeList()
+js 'shown '+aStartingRosters.join('|')
+click 590 245
+wait 2
+shot rosterlabel

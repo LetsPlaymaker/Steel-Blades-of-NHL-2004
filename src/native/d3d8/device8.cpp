@@ -56,6 +56,9 @@ HRESULT Device8::CreateGameTargets(const D3DPRESENT_PARAMETERS8& pp)
     ReleaseGameTargets();
     UINT w = pp.BackBufferWidth, h = pp.BackBufferHeight;
     D3DMULTISAMPLE_TYPE ms = static_cast<D3DMULTISAMPLE_TYPE>(pp.MultiSampleType);
+    if (ms == D3DMULTISAMPLE_NONE)
+        ms = GfxMultisample(dev9_, pp.EnableAutoDepthStencil ? static_cast<D3DFORMAT>(pp.AutoDepthStencilFormat) : D3DFMT_UNKNOWN,
+                            (pp.Flags & D3DPRESENTFLAG_LOCKABLE_BACKBUFFER) != 0);
     HRESULT hr = dev9_->CreateRenderTarget(w, h, D3DFMT_X8R8G8B8, ms, 0, (pp.Flags & D3DPRESENTFLAG_LOCKABLE_BACKBUFFER) != 0,
                                            &gameTarget_, nullptr);
     if (SUCCEEDED(hr) && pp.EnableAutoDepthStencil)
@@ -63,6 +66,7 @@ HRESULT Device8::CreateGameTargets(const D3DPRESENT_PARAMETERS8& pp)
     if (SUCCEEDED(hr)) hr = dev9_->SetRenderTarget(0, gameTarget_);
     if (SUCCEEDED(hr)) hr = dev9_->SetDepthStencilSurface(gameDepth_);
     Log("game targets %ux%u (multisample %d, depth fmt %d) -> %08lx", w, h, ms, pp.EnableAutoDepthStencil ? pp.AutoDepthStencilFormat : 0, hr);
+    DisplaySetGameTarget(SUCCEEDED(hr) ? w : 0, SUCCEEDED(hr) ? h : 0);
     return hr;
 }
 
@@ -86,6 +90,20 @@ void Device8::ReleaseGameTargets()
 
 Device8::~Device8()
 {
+    // The flip-model swap chain's last frame stays on the window after the device is gone, and GDI paints
+    // under it: when the game left a match and drew its 4:3 menu, the bars beside it kept the match (player
+    // report 28.12.2026). A black frame is the last one shown.
+    if (gameTarget_)
+    {
+        IDirect3DSurface9* bb = nullptr;
+        if (SUCCEEDED(dev9_->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)))
+        {
+            dev9_->ColorFill(bb, nullptr, D3DCOLOR_XRGB(0, 0, 0));
+            bb->Release();
+            HRESULT hr = dev9_->PresentEx(nullptr, nullptr, nullptr, nullptr, 0);
+            Log("device: black frame before release -> %08lx", hr);
+        }
+    }
     ReleaseGameTargets();
     for (auto*& t : textures_) Replace<IDirect3DBaseTexture8>(t, nullptr);
     for (auto*& s : streams_) Replace<IDirect3DVertexBuffer8>(s, nullptr);
@@ -102,8 +120,11 @@ Device8::~Device8()
         delete kv.second;
     }
     OverlayDeviceGone(dev9_);
+    GfxDeviceGone(dev9_);
     LoadScreenDeviceGone(dev9_);
     FightDeviceGone(dev9_);
+    ScoreClockDeviceGone(dev9_);
+    DisplaySetGameTarget(0, 0);
     ULONG left = dev9_->Release();
     Log("device: released (Direct3D 9 references left %lu)", left);
     d3d_->Release();
@@ -236,6 +257,7 @@ static int g_labelShot;  // STEELBLADES_PROFILE=10: save the picture after this 
 HRESULT __stdcall Device8::Present(const RECT* src, const RECT* dst, HWND wnd, const RGNDATA* dirty)
 {
     static LONG presents = 0;
+    GfxSceneEffects(dev9_, gameTarget_);  // colour style: under the HUD and the overlays
     LoadScreenOverlay(dev9_);
     OverlayDraw(dev9_);
     CameraFrame();
@@ -272,9 +294,11 @@ HRESULT __stdcall Device8::Present(const RECT* src, const RECT* dst, HWND wnd, c
             D3DSURFACE_DESC bd;
             bb->GetDesc(&bd);
             RECT fit = {0, 0, (LONG)bd.Width, (LONG)bd.Height};
-            DisplayPresentRect(presentWindow_, fakeMode_.Width, fakeMode_.Height, &fit);
+            DisplayKeepFilled(presentWindow_);
+            DisplayPresentRect(bd.Width, bd.Height, fakeMode_.Width, fakeMode_.Height, &fit);
             if (fit.left > 0 || fit.top > 0) dev9_->ColorFill(bb, nullptr, D3DCOLOR_XRGB(0, 0, 0));
-            HRESULT sr = dev9_->StretchRect(gameTarget_, nullptr, bb, &fit, D3DTEXF_LINEAR);
+            HRESULT sr = GfxPresent(dev9_, gameTarget_, bb, fit);
+            if (sr == S_FALSE) sr = dev9_->StretchRect(gameTarget_, nullptr, bb, &fit, D3DTEXF_LINEAR);
             LOG_FAIL(sr, "present StretchRect");
             bb->Release();
         }
@@ -492,6 +516,16 @@ HRESULT __stdcall Device8::CopyRects(IDirect3DSurface8* src, const RECT* srcRect
         count = 1;
         srcRects = &whole;
     }
+    IDirect3DSurface9* resolved = nullptr;  // a multisampled source (anti-aliased frame) is resolved first
+    if (sd.MultiSampleType != D3DMULTISAMPLE_NONE &&
+        SUCCEEDED(dev9_->CreateRenderTarget(sd.Width, sd.Height, sd.Format, D3DMULTISAMPLE_NONE, 0, FALSE, &resolved, nullptr)))
+    {
+        if (SUCCEEDED(dev9_->StretchRect(s9, nullptr, resolved, nullptr, D3DTEXF_NONE)))
+        {
+            s9 = resolved;
+            sd.MultiSampleType = D3DMULTISAMPLE_NONE;
+        }
+    }
     HRESULT result = D3D_OK;
     for (UINT i = 0; i < count; i++)
     {
@@ -526,6 +560,7 @@ HRESULT __stdcall Device8::CopyRects(IDirect3DSurface8* src, const RECT* srcRect
             result = hr;
         }
     }
+    if (resolved) resolved->Release();
     if (auto* owner = static_cast<Surface8*>(dst)->Container()) MarkTextureDirty(owner);
     return result;
 }
@@ -619,12 +654,14 @@ HRESULT __stdcall Device8::SetTransform(D3DTRANSFORMSTATETYPE t, const D3DMATRIX
     }
     // The HUD and other 2D parts are drawn with an orthographic projection over the whole picture.
     // On a wide picture they keep their 4:3 proportions in the centre.
+    if (t == D3DTS_WORLD && m)
+        worldIdentity_ = m->_11 == 1 && m->_22 == 1 && m->_12 == 0 && m->_21 == 0 && m->_41 == 0 && m->_42 == 0;
     if (t == D3DTS_PROJECTION && m)
     {
         orthoActive_ = m->_34 == 0 && m->_44 == 1;
         gameProjection_ = *m;
         hudApplied_ = -1;
-        if (orthoActive_ && DisplayAspect() > 1.34) return ApplyHudProjection(true);
+        if (orthoActive_ && DisplayAspect() > 1.34) return ApplyHudProjection(1);
     }
     return dev9_->SetTransform(t, m);
 }
@@ -753,6 +790,7 @@ HRESULT __stdcall Device8::SetTextureStageState(DWORD stage, DWORD type, DWORD v
         // D3DTEXF_FLATCUBIC (4) and D3DTEXF_GAUSSIANCUBIC (5) do not exist any more.
         if ((s == D3DSAMP_MAGFILTER || s == D3DSAMP_MINFILTER || s == D3DSAMP_MIPFILTER) && (value == 4 || value == 5))
             value = D3DTEXF_LINEAR;
+        GfxSamplerState(dev9_, stage, s, value);
         return dev9_->SetSamplerState(stage, s, value);
     }
     return dev9_->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)type, value);
@@ -771,20 +809,55 @@ HRESULT __stdcall Device8::GetCurrentTexturePalette(UINT* p) { return dev9_->Get
 // On a wide picture HUD elements keep their 4:3 proportions inside the centred 4:3 area, while
 // elements spanning the whole original width (fades, the cinematic bars) still span the screen.
 
-HRESULT Device8::ApplyHudProjection(bool centred)
+HRESULT Device8::ApplyHudProjection(int mode)
 {
-    if (hudApplied_ == (centred ? 1 : 0)) return D3D_OK;
-    hudApplied_ = centred ? 1 : 0;
+    if (hudApplied_ == mode) return D3D_OK;
+    hudApplied_ = mode;
     D3DMATRIX p = gameProjection_;
-    if (centred)
+    if (mode)
     {
         float k = static_cast<float>((4.0 / 3.0) / DisplayAspect());
         p._11 *= k;
         p._21 *= k;
         p._31 *= k;
         p._41 *= k;
+        // a corner overlay: from the edge of the centred 4:3 area to the edge of the picture
+        if (mode == 2) p._41 -= 1 - k;
+        if (mode == 3) p._41 += 1 - k;
     }
     return dev9_->SetTransform(D3DTS_PROJECTION, &p);
+}
+
+// Match overlays in the top corners (NHL 2004's score clock, LINE 3, the EA Trax song, the other
+// notices) sit at the picture's edges on a wide picture, as the scoreboards of NHL 2005/06/07 do
+// (player feedback 28.12.2026), instead of at the edges of the centred 4:3 area. The element's box in
+// clip space of the game's own 4:3 layout (x, y -1..1, y up): wholly in the upper 35 % and wholly in the
+// left or right half -> 2 (left) or 3 (right); else 1 (centred). Not in menus or the pause menu. FEng's
+// elements come with an identity world matrix; arena light sprites (drawn with the same kind of projection
+// but placed by their world matrix) stay where they are.
+int Device8::HudCorner(float minX, float maxX, float minY, float maxY) const
+{
+    // STEELBLADES_CORNERLOG=1: every distinct 2D element in a match (box rounded to 0.05), up to 400
+    static int log = -1;
+    if (log < 0) log = GetEnvironmentVariableA("STEELBLADES_CORNERLOG", nullptr, 0) ? 400 : 0;
+    if (log > 0 && CameraInMatch())
+    {
+        static std::vector<long long> seen;
+        long long key = (static_cast<long long>(minX * 20) & 0xFFFF) | (static_cast<long long>(maxX * 20) & 0xFFFF) << 16 |
+                        (static_cast<long long>(minY * 20) & 0xFFFF) << 32 | (static_cast<long long>(maxY * 20) & 0xFFFF) << 48;
+        if (std::find(seen.begin(), seen.end(), key) == seen.end())
+        {
+            seen.push_back(key);
+            log--;
+            Log("corner: fvf %lx box x %.2f..%.2f y %.2f..%.2f world %d", vertexShader_, minX, maxX, minY, maxY, worldIdentity_ ? 1 : 0);
+        }
+    }
+    if (!CameraInMatch() || CameraPaused() || maxY < minY) return 1;
+    // inside the picture (the clock's stick graphic reaches above it); 3D effects may come with a 2D-like projection
+    if (minX < -1.05f || maxX > 1.05f || maxY > 1.4f || minY < 0.3f) return 1;
+    if (maxX < 0.0f) return 2;
+    if (minX > 0.0f) return 3;
+    return 1;
 }
 
 // Diagnostics (STEELBLADES_PAUSEDRAWLOG=1): in the pause menu, every 2D draw of one frame every
@@ -875,17 +948,20 @@ void Device8::PrepareHudDraw(const void* data, UINT stride, UINT count)
     LogPauseDraw(dev9_, vertexShader_, data, stride, count);
     if (iconDraw_ && orthoActive_)
     {
-        ApplyHudProjection(false);
+        ApplyHudProjection(0);
         return;
     }
+    float minX = 1e30f, maxX = -1e30f, minY = 1e30f, maxY = -1e30f;
+    if (data && stride >= 12)
+        for (UINT i = 0; i < count; i++)
+        {
+            const float* v = reinterpret_cast<const float*>(static_cast<const BYTE*>(data) + i * stride);
+            minX = (std::min)(minX, v[0]);
+            maxX = (std::max)(maxX, v[0]);
+            minY = (std::min)(minY, v[1]);
+            maxY = (std::max)(maxY, v[1]);
+        }
     if (!orthoActive_ || DisplayAspect() <= 1.34 || !data || stride < 12) return;
-    float minX = 1e30f, maxX = -1e30f;
-    for (UINT i = 0; i < count; i++)
-    {
-        float x = *reinterpret_cast<const float*>(static_cast<const BYTE*>(data) + i * stride);
-        minX = (std::min)(minX, x);
-        maxX = (std::max)(maxX, x);
-    }
     // full width of the picture in the game's 2D coordinates: x 0 .. 2/_11
     float width = gameProjection_._11 != 0 ? 2.0f / gameProjection_._11 : 0;
     bool fullWidth = minX <= 0.5f && maxX >= width - 0.5f;
@@ -893,13 +969,6 @@ void Device8::PrepareHudDraw(const void* data, UINT stride, UINT count)
     if (hudLog < 0) hudLog = GetEnvironmentVariableA("STEELBLADES_HUDLOG", nullptr, 0) ? 1 : 0;
     if (hudLog && CameraInMatch())
     {
-        float minY = 1e30f, maxY = -1e30f;
-        for (UINT i = 0; i < count; i++)
-        {
-            float y = *reinterpret_cast<const float*>(static_cast<const BYTE*>(data) + i * stride + 4);
-            minY = (std::min)(minY, y);
-            maxY = (std::max)(maxY, y);
-        }
         IDirect3DBaseTexture9* t = nullptr;
         dev9_->GetTexture(0, &t);
         if (t) t->Release();
@@ -915,7 +984,16 @@ void Device8::PrepareHudDraw(const void* data, UINT stride, UINT count)
                 minX, maxX, minY, maxY, width, gameProjection_._22 != 0 ? 2.0f / fabsf(gameProjection_._22) : 0.0f, blend, op, aop);
         }
     }
-    ApplyHudProjection(!fullWidth);
+    if (fullWidth)
+    {
+        ApplyHudProjection(0);
+        return;
+    }
+    // the box in clip space of the game's projection (2D draws: no rotation)
+    const D3DMATRIX& g = gameProjection_;
+    float x0 = minX * g._11 + g._41, x1 = maxX * g._11 + g._41;
+    float y0 = minY * g._22 + g._42, y1 = maxY * g._22 + g._42;
+    ApplyHudProjection(worldIdentity_ ? HudCorner((std::min)(x0, x1), (std::max)(x0, x1), (std::min)(y0, y1), (std::max)(y0, y1)) : 1);
 }
 
 // Steel Blades: the score board (top left, 2D) is drawn translucent so it does not hide play
@@ -1004,25 +1082,32 @@ const void* Device8::CentreLayerText(const void* data, UINT first, UINT count, U
         (vertexShader_ & D3DFVF_POSITION_MASK) != D3DFVF_XYZRHW || DisplayAspect() <= 1.34)
         return data;
     const BYTE* src = static_cast<const BYTE*>(data);
-    float minX = 1e30f, maxX = -1e30f;
+    float minX = 1e30f, maxX = -1e30f, minY = 1e30f, maxY = -1e30f;
     for (UINT i = first; i < first + count; i++)
     {
         const float* v = reinterpret_cast<const float*>(src + i * stride);
         if (v[2] <= 0.0f) return data;  // in the 3D scene
         minX = (std::min)(minX, v[0]);
         maxX = (std::max)(maxX, v[0]);
+        minY = (std::min)(minY, v[1]);
+        maxY = (std::max)(maxY, v[1]);
     }
     D3DVIEWPORT9 vp = {};
     if (FAILED(dev9_->GetViewport(&vp)) || !vp.Width) return data;
     if (minX <= vp.X + 0.5f && maxX >= vp.X + vp.Width - 0.5f) return data;  // full width
     const float centre = vp.X + vp.Width * 0.5f;
     const float k = static_cast<float>((4.0 / 3.0) / DisplayAspect());
+    // text of a top-corner overlay moves with its panel (HudCorner, pixels -> clip space, y down)
+    const float sx = 2.0f / vp.Width, sy = 2.0f / vp.Height;
+    int corner = HudCorner((minX - vp.X) * sx - 1, (maxX - vp.X) * sx - 1, 1 - (maxY - vp.Y) * sy, 1 - (minY - vp.Y) * sy);
+    const float half = static_cast<float>(vp.Width) * (1 - k) / 2;
+    const float shift = corner == 2 ? -half : corner == 3 ? half : 0.0f;
     static thread_local std::vector<BYTE> copy;
     copy.assign(src, src + (first + count) * stride);
     for (UINT i = first; i < first + count; i++)
     {
         float* v = reinterpret_cast<float*>(copy.data() + i * stride);
-        v[0] = centre + (v[0] - centre) * k;
+        v[0] = centre + (v[0] - centre) * k + shift;
     }
     return copy.data();
 }
@@ -1162,6 +1247,8 @@ void Device8::DescribeOrthoDraw(const char* api, const void* data, UINT stride, 
 // Managed textures written since their last use reach video memory here, once per change.
 void Device8::FlushBoundTextures()
 {
+    GfxNoteDraw(dev9_, !(vertexShader_ & kShaderHandleBit) && (orthoActive_ || (vertexShader_ & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW),
+                gameTarget_);
     for (auto* t : textures_)
         if (t) FlushTexture(t);
 }
@@ -1251,7 +1338,7 @@ HRESULT __stdcall Device8::DrawPrimitive(D3DPRIMITIVETYPE type, UINT start, UINT
     if (ProfileMode(10)) LogLabelNeighbours(dev9_, vertexShader_, "VB", nullptr, strides_[0], count);
     labelOpen_ = iconDraw_ = false;
     if (ProfileMode(9)) ProfileTextureUse(dev9_, vertexShader_, "VB", count);
-    if (orthoActive_ && DisplayAspect() > 1.34) ApplyHudProjection(true);
+    if (orthoActive_ && DisplayAspect() > 1.34) ApplyHudProjection(1);
     PerfCount(PerfDraw);
     PerfScope timing(TimeDraw);
     FlushBoundTextures();
@@ -1438,11 +1525,13 @@ HRESULT __stdcall Device8::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, UINT minI
     if (ProfileMode(10)) LogLabelNeighbours(dev9_, vertexShader_, "IndexedVB", nullptr, strides_[0], numVertices);
     labelOpen_ = iconDraw_ = false;
     if (ProfileMode(9)) ProfileTextureUse(dev9_, vertexShader_, "IndexedVB", numVertices);
-    if (orthoActive_ && DisplayAspect() > 1.34) ApplyHudProjection(true);
+    if (orthoActive_ && DisplayAspect() > 1.34) ApplyHudProjection(1);
     PerfCount(PerfDraw);
     PerfScope timing(TimeDraw);
     FlushBoundTextures();
     if (DiagnoseDraw()) return D3D_OK;
+    PerfPrimitives(count);
+    if (g_lodSurvey) LodSurveyDraw(vertexShader_, numVertices, count);
     return dev9_->DrawIndexedPrimitive(type, (INT)baseVertexIndex_, minIndex, numVertices, startIndex, count);
 }
 
