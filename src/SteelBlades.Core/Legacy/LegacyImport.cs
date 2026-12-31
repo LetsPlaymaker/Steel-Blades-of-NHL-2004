@@ -68,25 +68,37 @@ public static class LegacyImport
         foreach (var page in SongTitles(ws)) yield return page;
         var counts = JerseyCounts(ws);
         var roster = SelectedRoster(ws);
-        if (MaskImport.Overlay(ws, roster) is { } masks) yield return masks;
-        if (FaceImport.Overlay(ws, roster) is { } faces) yield return faces;
-        foreach (var logo in LogoImport.Overlay(ws, roster)) yield return logo;
-        if (IceImport.Overlay(ws, roster) is { } hdIce) yield return hdIce;
+        // An own roster (UserRosters): heads and masks of the season its picture numbers were matched to;
+        // logos, ice, announcer and game year stay NHL 2004's.
+        bool own = UserRosters.IsOwn(roster);
+        var looks = own ? UserRosters.LooksSeason(ws, roster) : roster;
+        var season = own ? Rosters.Original : roster;
+        if (MaskImport.Overlay(ws, looks) is { } masks) yield return masks;
+        if (FaceImport.Overlay(ws, looks) is { } faces) yield return faces;
+        foreach (var logo in LogoImport.Overlay(ws, season)) yield return logo;
+        if (IceImport.Overlay(ws, season) is { } hdIce) yield return hdIce;
         if (EquipmentImport.Overlay(ws) is { } equipment) yield return equipment;
         foreach (var speech in RinkSpeechImport.Overlay(ws)) yield return speech;
-        if (roster != Rosters.Original)
+        if (season != Rosters.Original)
             foreach (var bankFile in CommentaryImport.Overlay(ws)) yield return bankFile;
         // Saved games of one season refer to its players by number: each season has its own folder
         // in saves (read by d3d8.dll, userdata.cpp).
         if (roster != Rosters.Original)
             yield return new Install.OverlayFile(SavesFile, System.Text.Encoding.ASCII.GetBytes(SavesFolderName(ws, profile)), "legacy:saves folder");
         // The game year follows the season (d3d8.dll seasonyear.cpp): 2005/06 rosters, the game starts in October 2005.
-        if (roster != Rosters.Original)
+        if (season != Rosters.Original)
             yield return new Install.OverlayFile(YearFile, System.Text.Encoding.ASCII.GetBytes(StartYear(roster).ToString(System.Globalization.CultureInfo.InvariantCulture)), "legacy:season year");
-        var rosterFile = roster == Rosters.Original ? null : RosterPath(ws, roster);
+        var rosterFile = season == Rosters.Original ? null : RosterPath(ws, roster);
         if (rosterFile is not null && !File.Exists(rosterFile)) rosterFile = null;
-        if (counts.Count == 0 && rosterFile is null) yield break;
+        if (counts.Count == 0 && rosterFile is null && !own) yield break;
         var dbViv = File.ReadAllBytes(Path.Combine(ws.BaseDir, JerseyImport.DbViv));
+        if (own)
+        {
+            // The jersey counts are in it already, by team slot (UserRosters.KeepTeamLooks).
+            yield return new Install.OverlayFile(JerseyImport.DbViv, UserRosters.Apply(ws, roster, dbViv),
+                $"legacy:own roster {UserRosters.Label(ws, roster)}");
+            yield break;
+        }
         if (rosterFile is not null) dbViv = JerseyImport.ReplaceRoster(dbViv, File.ReadAllBytes(rosterFile));
         if (rosterFile is not null && File.Exists(StatsPath(ws, roster)))
             dbViv = JerseyImport.ReplaceEntry(dbViv, StatsImport.StatsTdb, File.ReadAllBytes(StatsPath(ws, roster)));
@@ -136,7 +148,8 @@ public static class LegacyImport
     private static IEnumerable<Install.OverlayFile> RosterSeasonLabels(Install.Workspace ws)
     {
         if (AvailableRosters(ws).Count < 2) yield break;
-        var season = SelectedRoster(ws).Replace('-', '/');
+        var picked = SelectedRoster(ws);
+        var season = UserRosters.IsOwn(picked) ? UserRosters.Label(ws, picked).Replace("'", "") : picked.Replace('-', '/');
         const string list = "aStartingRosters = oLeagueCreate.GetRosterTypeList().split(',');";
         var label = list + "\r\n\tfor (var sbI = 1; sbI < aStartingRosters.length; sbI += 2)\r\n" +
                     "\t\tif (sbI < 4) aStartingRosters[sbI] = aStartingRosters[sbI] + ' (" + season + ")';  // Steel Blades: loaded roster season";
@@ -225,12 +238,19 @@ public static class LegacyImport
         Path.Combine(ws.Root, "saves", SavesFolderName(ws, profile));
 
     private static string RosterPath(Install.Workspace ws, string season) => Path.Combine(Dir(ws), "rosters", $"{season}.tdb");
+
+    /// <summary>The converted roster database of a season of NHL 2005/06/07 (or EA's NHL 2004 update).</summary>
+    internal static string RosterFile(Install.Workspace ws, string season) => RosterPath(ws, season);
     private static string StatsPath(Install.Workspace ws, string season) => Path.Combine(Dir(ws), "stats", $"{season}.tdb");
     private static string RosterChoicePath(Install.Workspace ws) => Path.Combine(Dir(ws), "roster.txt");
 
-    /// <summary>The seasons available: always NHL 2004's, plus those converted from discs in DISCS.</summary>
+    /// <summary>
+    /// The seasons available: always NHL 2004's, plus those converted from discs in DISCS, plus the player's
+    /// own roster files (<see cref="UserRosters"/>, ids "own-…").
+    /// </summary>
     public static List<string> AvailableRosters(Install.Workspace ws) =>
-        [Rosters.Original, .. new[] { Rosters.Nhl04Update, Rosters.Nhl05, Rosters.Nhl06, Rosters.Nhl07 }.Where(r => File.Exists(RosterPath(ws, r)))];
+        [Rosters.Original, .. new[] { Rosters.Nhl04Update, Rosters.Nhl05, Rosters.Nhl06, Rosters.Nhl07 }.Where(r => File.Exists(RosterPath(ws, r))),
+         .. UserRosters.Entries(ws).Select(e => e.Id)];
 
     private static string UpdateMonthPath(Install.Workspace ws) => Path.Combine(Dir(ws), "update-month.txt");
 
@@ -315,6 +335,9 @@ public static class LegacyImport
         File.WriteAllText(RosterChoicePath(ws), season);
     }
 
+    /// <summary>Jerseys per team (abbreviation) of the import, for the own rosters (UserRosters).</summary>
+    internal static Dictionary<string, int> JerseyCountsOf(Install.Workspace ws) => JerseyCounts(ws);
+
     private static Dictionary<string, int> JerseyCounts(Install.Workspace ws)
     {
         var path = Path.Combine(Dir(ws), "jerseys.json");
@@ -345,6 +368,14 @@ public static class LegacyImport
     /// (the player may have removed the images to save space). Returns the number of portraits.
     /// </summary>
     public static int EnsureCurrent(Install.Workspace ws, SourceInventory inv, IProgress<string>? log = null)
+    {
+        int portraits = EnsureImport(ws, inv, log);
+        // Own roster files: their picture numbers follow the import.
+        foreach (var problem in UserRosters.Refresh(ws, inv.Folder, log)) log?.Report(problem);
+        return portraits;
+    }
+
+    private static int EnsureImport(Install.Workspace ws, SourceInventory inv, IProgress<string>? log)
     {
         var sources = Sources(inv);
         var stamp = ReadStamp(ws);

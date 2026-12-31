@@ -21,7 +21,10 @@ public sealed class SourceInventory
     public SourceFile? Get(SourceKind kind) => Files.FirstOrDefault(f => f.Kind == kind);
 
     public bool CanInstall => Get(SourceKind.Disc1Iso) is not null && Get(SourceKind.Disc2Iso) is not null;
-    public bool HasModernExe => Get(SourceKind.NoCdZip) is not null || Get(SourceKind.CrackInstaller) is not null;
+    public bool HasModernExe => ModernExe is not null;
+
+    /// <summary>The usable 1.04 executable found: a loose file, in a zip or in an installer.</summary>
+    public SourceFile? ModernExe => Get(SourceKind.LooseExe) ?? Get(SourceKind.NoCdZip) ?? Get(SourceKind.CrackInstaller);
 
     public static SourceInventory Scan(string folder)
     {
@@ -55,8 +58,17 @@ public sealed class SourceInventory
                         using (var s = File.OpenRead(path)) inv.ClassifyRosterUpdate(path, Path.GetFileName(path), s);
                         break;
                     case ".exe":
-                        if (ExeExtractor.TryExtractFromCrackInstaller(path) is { } v)
-                            inv.Files.Add(new(SourceKind.CrackInstaller, path, v.Variant.Id));
+                        // The game executable itself, or an installer that carries it.
+                        if (ExeExtractor.IdentifyFile(path) is { } own)
+                        {
+                            if (own.Usable) inv.Files.Add(new(SourceKind.LooseExe, path, own.Id));
+                            else inv.AddUnusable(path, own);
+                        }
+                        else if (ExeExtractor.FindInCrackInstaller(path) is { } v)
+                        {
+                            if (v.Variant.Usable) inv.Files.Add(new(SourceKind.CrackInstaller, path, v.Variant.Id));
+                            else inv.AddUnusable(path, v.Variant);
+                        }
                         break;
                     case ".jpg" or ".jpeg" or ".png":
                         if (Path.GetFileName(path).Contains("serial", StringComparison.OrdinalIgnoreCase))
@@ -73,6 +85,14 @@ public sealed class SourceInventory
         if (inv.Get(SourceKind.Disc2Iso) is null) inv.Problems.Add("Disc 2 ISO not found.");
         if (!inv.HasModernExe) inv.Problems.Add("No SafeDisc-free v1.04 nhl2004.exe found.");
         return inv;
+    }
+
+    private void AddUnusable(string path, ExeVariant variant)
+    {
+        Files.Add(new(SourceKind.UnusableExe, path, variant.Id));
+        Problems.Add(variant.SafeDiscProtected
+            ? $"'{Path.GetFileName(path)}' is the nhl2004.exe 1.0 from the disc (SafeDisc); it cannot be used."
+            : $"'{Path.GetFileName(path)}' contains an nhl2004.exe 1.04 that asks for the CD at start-up; it cannot be used.");
     }
 
     /// <summary>EA's roster updates, by hash. Detail: "entry|month" (the entry inside a zip, or the file name).</summary>
@@ -103,8 +123,10 @@ public sealed class SourceInventory
             using var s = exe.Open();
             var hash = Convert.ToHexStringLower(SHA256.HashData(s));
             var variant = KnownFiles.IdentifyExe(hash);
-            if (variant is { SafeDiscProtected: false })
+            if (variant is { Usable: true })
                 Files.Add(new(SourceKind.NoCdZip, path, variant.Id));
+            else if (variant is not null)
+                AddUnusable(path, variant);
             else
                 Problems.Add($"'{Path.GetFileName(path)}' contains an unknown nhl2004.exe (sha256 {hash}).");
             return;

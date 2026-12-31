@@ -3,6 +3,8 @@
 #include "d3d8impl.h"
 #include <intrin.h>
 #include <cmath>
+#include <cstring>
+#include <string>
 
 namespace
 {
@@ -212,6 +214,20 @@ __declspec(naked) void RandomTeamsHook()
         jmp eax
     }
 }
+
+// 0x556FE0 int OpenArchivePath(const char* path, int flags): a path without '|' is looked up as
+// "|" + path, built in a 128-byte stack buffer without a length check (0x645400 does the lookup). The
+// path is already absolute (the game folder plus e.g. "FE/local.viv"), so a game folder of about 115
+// characters or more overflows the buffer and the game crashes right after the start (player report
+// 31.12.2026: the package unpacked into Documents, game folder of 125 characters). The same work with a
+// buffer of any length.
+int __cdecl OpenArchivePath(const char* path, int flags)
+{
+    *reinterpret_cast<const char**>(0x7B3A98) = path;
+    if (strchr(path, '|')) return 0;
+    std::string piped = std::string("|") + path;
+    return reinterpret_cast<int(__cdecl*)(const char*, int)>(0x645400)(piped.c_str(), flags);
+}
 }  // namespace
 
 // For other parts of the DLL (camera.cpp): a checked jump from `address` to `target`.
@@ -280,5 +296,7 @@ void InstallGamePatches()
         if (PatchBytes(0x43F028, seasonCase, phaseCase, 1, "season scoring leaders"))
             Log("patch season scoring leaders (regular season statistics, not playoffs): applied");
     }
+    static const BYTE archivePathEntry[] = {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8, 0x81, 0xEC, 0x80, 0x00, 0x00, 0x00};
+    HookFunction(0x556FE0, archivePathEntry, sizeof archivePathEntry, reinterpret_cast<void*>(&OpenArchivePath), "long game folder");
     HookFunction(0x406C10, resolutionEntry, sizeof resolutionEntry, reinterpret_cast<void*>(&GameResolution), "resolution");
 }

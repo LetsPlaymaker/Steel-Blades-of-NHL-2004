@@ -133,7 +133,7 @@
                                 <Border Width="64" Height="4" Background="{StaticResource Blood}" HorizontalAlignment="Left" CornerRadius="2" Margin="0,0,0,12" />
                                 <TextBlock Text="Steel Blades of NHL 04" FontSize="28" FontWeight="Bold" Foreground="#EAF2FA" />
                                 <TextBlock TextWrapping="Wrap" FontSize="14" LineHeight="20" Margin="0,6,0,0" Foreground="{StaticResource Steel}"
-                                           Text="{l:T De='Arcade-Eishockey im Stil von Blades of Steel: Seitenansicht mit Kameradrehung zu jedem Drittel, Schüsse auf den wandernden Pfeil, Faustkämpfe mit Energiebalken.', En='Arcade hockey in the style of Blades of Steel: a side view that turns at every period, shots on the moving arrow, fist fights with energy meters.'}" />
+                                           Text="{l:T De='Arcade-Eishockey im Geist der 8-Bit-Klassiker: Seitenansicht mit Kameradrehung zu jedem Drittel, Schüsse auf den wandernden Pfeil, Faustkämpfe mit Energiebalken.', En='Arcade hockey in the spirit of the 8-bit classics: a side view that turns at every period, shots on the moving arrow, fist fights with energy meters.'}" />
                                 <WrapPanel Margin="0,12,0,0">
                                     <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Seitenansicht', En='Side view'}" FontSize="12" /></Border>
                                     <Border Background="#2A1620" CornerRadius="3" Padding="9,3" Margin="0,0,8,4"><TextBlock Text="{l:T De='Schuss-Pfeil', En='Shot arrow'}" FontSize="12" /></Border>
@@ -254,7 +254,7 @@
                                     <TextBlock Text="{l:T De='KAMPF', En='FIGHT'}" Style="{StaticResource SectionTitle}" Margin="0,20,0,6" />
                                     <TextBlock Text="{l:T De='Kampfkamera', En='Fight camera'}" Foreground="{StaticResource Muted}" FontSize="12" />
                                     <ComboBox x:Name="FightCameraBox" SelectionChanged="SteelBladesSetting_Changed" Width="300" HorizontalAlignment="Left">
-                                        <ComboBoxItem Content="{l:T De='Blades of Steel (Seitensicht)', En='Blades of Steel (side view)'}" />
+                                        <ComboBoxItem Content="{l:T De='8-Bit-Stil (Seitensicht im Rahmen)', En='8-bit style (framed side view)'}" />
                                         <ComboBoxItem Content="{l:T De='NHL 2004 (bewegliche Kamera)', En='NHL 2004 (moving camera)'}" />
                                     </ComboBox>
                                     <Grid Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" TextElement.FontSize="12">
@@ -298,7 +298,7 @@
                                     <TextBlock Text="{l:T De='Strafe nach einem Kampf', En='Penalty after a fight'}" Foreground="{StaticResource Muted}" FontSize="12" />
                                     <ComboBox x:Name="FightPenaltyBox" SelectionChanged="SteelBladesSetting_Changed">
                                         <ComboBoxItem Content="{l:T De='Beide 5 Minuten (wie NHL 2004)', En='Both 5 minutes (as in NHL 2004)'}" />
-                                        <ComboBoxItem Content="{l:T De='Nur der Verlierer (Blades of Steel)', En='Only the loser (Blades of Steel)'}" />
+                                        <ComboBoxItem Content="{l:T De='Nur der Verlierer (8-Bit-Stil)', En='Only the loser (8-bit style)'}" />
                                         <ComboBoxItem Content="{l:T De='Keine', En='None'}" />
                                     </ComboBox>
                                     <TextBlock Text="{l:T De='Drittellänge', En='Period length'}" Foreground="{StaticResource Muted}" FontSize="12" />

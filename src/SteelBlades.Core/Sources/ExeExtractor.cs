@@ -8,6 +8,17 @@ public sealed record ExtractedExe(ExeVariant Variant, byte[] Bytes);
 /// <summary>Gets a known SafeDisc-free nhl2004.exe out of the supplied archives.</summary>
 public static class ExeExtractor
 {
+    /// <summary>The known executable variant this file is itself (any, usable or not); null if it is none.</summary>
+    public static ExeVariant? IdentifyFile(string exePath)
+    {
+        if (new FileInfo(exePath).Length is < 1_000_000 or > 16_000_000) return null;
+        using var s = File.OpenRead(exePath);
+        return KnownFiles.IdentifyExe(Convert.ToHexStringLower(SHA256.HashData(s)));
+    }
+
+    /// <summary>A usable executable put into the folder as the file itself.</summary>
+    public static ExtractedExe? FromLooseExe(string exePath) => Identify(File.ReadAllBytes(exePath));
+
     public static ExtractedExe? FromNoCdZip(string zipPath)
     {
         using var zip = ZipFile.OpenRead(zipPath);
@@ -24,7 +35,11 @@ public static class ExeExtractor
     /// zlib streams. The game executable is one of them; it is found by inflating each stream
     /// and matching the result against the known hashes.
     /// </summary>
-    public static ExtractedExe? TryExtractFromCrackInstaller(string exePath)
+    public static ExtractedExe? TryExtractFromCrackInstaller(string exePath) =>
+        FindInCrackInstaller(exePath) is { Variant.Usable: true } hit ? hit : null;
+
+    /// <summary>Any known executable in the installer, usable or not (the inventory reports the unusable ones).</summary>
+    public static ExtractedExe? FindInCrackInstaller(string exePath)
     {
         var info = new FileInfo(exePath);
         if (info.Length is < 1_000_000 or > 8_000_000) return null;
@@ -54,7 +69,8 @@ public static class ExeExtractor
                 output = ms.ToArray();
             }
             catch (Exception e) when (e is InvalidDataException or IOException) { continue; }
-            if (Identify(output) is { } hit) return hit;
+            if (KnownFiles.IdentifyExe(Convert.ToHexStringLower(SHA256.HashData(output))) is { } known)
+                return new ExtractedExe(known, output);
         }
         return null;
     }
@@ -62,6 +78,6 @@ public static class ExeExtractor
     private static ExtractedExe? Identify(byte[] bytes)
     {
         var variant = KnownFiles.IdentifyExe(Convert.ToHexStringLower(SHA256.HashData(bytes)));
-        return variant is { SafeDiscProtected: false } ? new ExtractedExe(variant, bytes) : null;
+        return variant is { Usable: true } ? new ExtractedExe(variant, bytes) : null;
     }
 }

@@ -173,10 +173,16 @@ public partial class MainWindow : Window
     {
         bool was = _loading;
         _loading = true;
+        // The player's own roster files in DISCS (converted once, cheap when nothing changed).
+        var ownProblems = new List<string>();
+        try { ownProblems = SteelBlades.Core.Legacy.UserRosters.Refresh(_ws, _local.SourceFolder); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ownProblems.Add(e.Message); }
         _rosters = SteelBlades.Core.Legacy.LegacyImport.AvailableRosters(_ws);
         RosterBox.Items.Clear();
         foreach (var r in _rosters)
-            RosterBox.Items.Add(r == SteelBlades.Core.Legacy.LegacyImport.Rosters.Original
+            RosterBox.Items.Add(SteelBlades.Core.Legacy.UserRosters.IsOwn(r)
+                ? L($"{SteelBlades.Core.Legacy.UserRosters.Label(_ws, r)} (eigener Kader)", $"{SteelBlades.Core.Legacy.UserRosters.Label(_ws, r)} (own roster)")
+                : r == SteelBlades.Core.Legacy.LegacyImport.Rosters.Original
                 ? L("2003/04 (NHL 2004, Original)", "2003/04 (NHL 2004, original)")
                 : r == SteelBlades.Core.Legacy.LegacyImport.Rosters.Nhl04Update
                     ? L($"2003/04 (NHL 2004, Update {UpdateMonth(true)})", $"2003/04 (NHL 2004, update {UpdateMonth(false)})")
@@ -187,10 +193,13 @@ public partial class MainWindow : Window
                         : L("2006/07 (aus NHL 07)", "2006/07 (from NHL 07)"));
         RosterBox.SelectedIndex = Math.Max(0, _rosters.IndexOf(SteelBlades.Core.Legacy.LegacyImport.SelectedRoster(_ws)));
         RosterBox.IsEnabled = _rosters.Count > 1;
-        RosterNote.Text = _rosters.Count > 1
+        RosterNote.Text = (_rosters.Count > 1
             ? L("Gilt für beide Spiele. Jede Saison hat eigene Spielstände.", "Applies to both games. Each season has its own saved games.")
             : L("Weitere Kader: NHL 2005 Disc 2, NHL 06, NHL 07 oder EAs Kader-Update für NHL 2004 in den DISCS-Ordner legen und das Spiel neu bauen.",
-                "More rosters: put NHL 2005 disc 2, NHL 06, NHL 07 or EA's NHL 2004 roster update into the DISCS folder and rebuild the game.");
+                "More rosters: put NHL 2005 disc 2, NHL 06, NHL 07 or EA's NHL 2004 roster update into the DISCS folder and rebuild the game."))
+            + " " + L("Eigene Kader (z. B. aus der Community): einen Ordner mit der db.viv in DISCS legen, er erscheint hier unter seinem Namen.",
+                      "Own rosters (e.g. from the community): put a folder with the db.viv into DISCS; it shows up here under its name.")
+            + (ownProblems.Count > 0 ? " " + string.Join(" ", ownProblems) : "");
         _loading = was;
         FillSoundtracks();
         FillClocks();
@@ -943,10 +952,18 @@ public partial class MainWindow : Window
         string Found(SourceKind kind) => inv?.Get(kind) is { } f ? Path.GetFileName(f.Path) : L("fehlt", "missing");
         Need(inv?.Get(SourceKind.Disc1Iso) is not null, L("NHL 2004 Disc 1 (ISO-Abbild)", "NHL 2004 disc 1 (ISO image)"), Found(SourceKind.Disc1Iso));
         Need(inv?.Get(SourceKind.Disc2Iso) is not null, L("NHL 2004 Disc 2 (ISO-Abbild)", "NHL 2004 disc 2 (ISO image)"), Found(SourceKind.Disc2Iso));
-        var exe = inv?.Get(SourceKind.NoCdZip) ?? inv?.Get(SourceKind.CrackInstaller);
+        var exe = inv?.ModernExe;
+        var unusable = inv?.Get(SourceKind.UnusableExe);
+        bool unusableSafeDisc = unusable is not null && KnownFiles.IdentifyExeById(unusable.Detail) is { SafeDiscProtected: true };
         Need(exe is not null, L("NHL 2004 Version 1.04 ohne Kopierschutz", "NHL 2004 version 1.04 without copy protection"),
             exe is not null ? Path.GetFileName(exe.Path)
-                : L("nhl2004.exe, Version 1.04 (siehe README)", "nhl2004.exe, version 1.04 (see README)"));
+                : unusable is not null && unusableSafeDisc
+                    ? L($"„{Path.GetFileName(unusable.Path)}“ abgelehnt: das ist die nhl2004.exe 1.0 von der Disc (SafeDisc)",
+                        $"\"{Path.GetFileName(unusable.Path)}\" rejected: this is the nhl2004.exe 1.0 from the disc (SafeDisc)")
+                : unusable is not null
+                    ? L($"„{Path.GetFileName(unusable.Path)}“ abgelehnt: diese nhl2004.exe fragt beim Start nach der CD",
+                        $"\"{Path.GetFileName(unusable.Path)}\" rejected: this nhl2004.exe asks for the CD at start-up")
+                    : L("nhl2004.exe, Version 1.04 (siehe README)", "nhl2004.exe, version 1.04 (see README)"));
         // Optional: NHL 2005, NHL 06 and NHL 07 (same engine) add player photos, jerseys and their rosters.
         var optional = (Brush)FindResource("Muted");
         void Optional(SourceKind kind, string text, string de, string en) => lines.Add(

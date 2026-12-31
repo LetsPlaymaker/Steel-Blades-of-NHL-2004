@@ -11,6 +11,11 @@ top right switch between English and German.
 - **Saved games** opens the folder with your seasons, dynasties, rosters and created players. Each
   game keeps its own (`work\saves\classic`, `work\saves\steelblades`).
 - **Log** opens the log of the last game (`steelblades-d3d8.log`), useful when reporting a problem.
+- **Rosters** (NHL 04 Classic · Advanced): besides NHL 2004's own rosters, community roster files work too. Put the
+  mod's folder with its `db.viv` (and its `NHL 2004 Exh.exh`, which holds the lineups) into `DISCS`;
+  it appears in the list under the folder's name, "(own roster)". Only the roster data is used: the
+  game's tuning, your rules and settings, team logos and jerseys stay Steel Blades'. Faces and photos
+  are matched by player name; players without a match get the default face.
 
 When the launcher is updated, it brings both games up to date by itself at the next PLAY; your
 saved games stay.
@@ -89,7 +94,7 @@ Arcade hockey: fast, simple, with fights that matter and the game going straight
 |---|---|
 | Shot arrow colour | **red**, yellow, green, blue, black |
 | Scoreboard opacity | 100 %, 75 %, **55 %**, 35 % |
-| Fight camera | **Blades of Steel** (framed side view) or NHL 2004 (the game's moving camera, with meters) |
+| Fight camera | **8-bit style** (framed side view) or NHL 2004 (the game's moving camera, with meters) |
 | Tempo | as in NHL 2004, **Arcade**, Turbo |
 | Fights | off, **as in NHL 2004**, more often, very often |
 | Computer opponent in a fight | easy, **medium**, hard, brutal |

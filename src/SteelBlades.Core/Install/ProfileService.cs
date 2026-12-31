@@ -22,6 +22,7 @@ public static class ProfileService
     {
         var inv = SourceInventory.Scan(settings.SourceFolder);
         var candidates = new List<Func<ExtractedExe?>>();
+        if (inv.Get(SourceKind.LooseExe) is { } loose) candidates.Add(() => ExeExtractor.FromLooseExe(loose.Path));
         if (inv.Get(SourceKind.NoCdZip) is { } zip) candidates.Add(() => ExeExtractor.FromNoCdZip(zip.Path));
         if (inv.Get(SourceKind.CrackInstaller) is { } inst) candidates.Add(() => ExeExtractor.TryExtractFromCrackInstaller(inst.Path));
         var exes = candidates.Select(c => c()).OfType<ExtractedExe>().ToList();
@@ -36,6 +37,9 @@ public static class ProfileService
         if (!ws.HasProfile(profile)) return ProfileState.Missing;
         var manifest = Manifest.Load(ws.ProfileManifest(profile));
         var have = manifest.Entries.ToDictionary(e => e.Path, StringComparer.OrdinalIgnoreCase);
+        // Built with an executable that turned out not to start (it asks for the CD): build again.
+        if (have.TryGetValue(ProfileBuilder.GameExe, out var builtExe) && KnownFiles.IdentifyExe(builtExe.Sha256) is { Usable: false })
+            return ProfileState.Outdated;
         var overlay = ProfileOverlay.Build(ws, profile, sourceFolder).ToList();
         // A file an option put there that the overlay no longer has (the extended commentary bank, switched off).
         var paths = new HashSet<string>(overlay.Select(o => o.Path), StringComparer.OrdinalIgnoreCase);
@@ -87,6 +91,8 @@ public static class ProfileService
         if (playerSaves && ExhibitionRoster.Refresh(Legacy.LegacyImport.SavesDir(ws, profile), ws.ProfileGameDir(profile)) is { } backup)
             log?.Report(UiText.T($"Neue Kaderdaten: alter Exhibition-Kader gesichert ({Path.GetFileName(backup)})",
                                  $"New roster data: old exhibition roster backed up ({Path.GetFileName(backup)})"));
+        // An own roster's lineups (UserRosters): its exhibition roster, with the player's settings.
+        if (playerSaves) Legacy.UserRosters.PrepareExhibition(ws, profile, Legacy.LegacyImport.SavesDir(ws, profile), log);
         return rebuilt;
     }
 }

@@ -5,7 +5,8 @@ Steel Blades contains no game files. The launcher builds the game from these fil
 
   1. NHL 2004 disc 1 as an ISO image   (volume name "NHL 2004 DISC 1")
   2. NHL 2004 disc 2 as an ISO image   (volume name "NHL 2004 DISC 2")
-  3. NHL 2004 version 1.04 without copy protection (nhl2004.exe of version 1.04)
+  3. NHL 2004 version 1.04 without copy protection (nhl2004.exe of version 1.04,
+     the file itself or a .zip that contains it)
 
 NHL 2004 version 1.04 (nhl2004.exe): The original disc version uses SafeDisc, which Windows 10
 and 11 no longer support, so the discs alone are not enough. The launcher needs a version 1.04
@@ -45,6 +46,10 @@ Also optional: EA's own roster updates, as they were released (the zip or the fi
 Top rookies the games left out (Crosby, Ovechkin, Phaneuf ... in 2005/06, Kopitar in 2006/07) are added
 from the next game.
 
+Own roster files (e.g. a community roster such as NHL04 Rebuilt): put the mod's folder with its
+db.viv (and its "NHL 2004 Exh.exh", which holds the lineups) here. It appears under Rosters with
+the folder's name. Only the roster data is used; faces and photos are matched by player name.
+
 After adding them, start the launcher and press APPLY (it reminds you).
 
 
@@ -55,7 +60,8 @@ Steel Blades bringt keine Spieldateien mit. Der Launcher baut das Spiel aus dies
 
   1. NHL 2004 Disc 1 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 1")
   2. NHL 2004 Disc 2 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 2")
-  3. NHL 2004 Version 1.04 ohne Kopierschutz (nhl2004.exe der Version 1.04)
+  3. NHL 2004 Version 1.04 ohne Kopierschutz (nhl2004.exe der Version 1.04,
+     die Datei selbst oder ein .zip, das sie enthält)
 
 NHL 2004 Version 1.04 (nhl2004.exe): Die Original-Version von der Disc nutzt SafeDisc, das
 Windows 10 und 11 nicht mehr unterstützen. Die Discs allein reichen deshalb nicht. Der Launcher
@@ -96,5 +102,10 @@ Ebenfalls optional: EAs eigene Kader-Updates, so wie sie erschienen sind (das Zi
       die Kader 2004/05 mit den Wechseln aus dem Sommer 2004 (braucht NHL 2005 Disc 2)
 Top-Rookies, die den Spielen fehlen (Crosby, Ovechkin, Phaneuf … in 2005/06, Kopitar in 2006/07), trägt
 Steel Blades aus dem nächsten Spiel nach.
+
+Eigene Kader-Dateien (z. B. ein Community-Kader wie NHL04 Rebuilt): den Ordner des Mods mit seiner
+db.viv (und seiner "NHL 2004 Exh.exh", die die Aufstellungen enthält) hier ablegen. Er erscheint unter
+Kader mit dem Namen des Ordners. Übernommen werden nur die Kaderdaten; Gesichter und Fotos werden
+über den Spielernamen zugeordnet.
 
 Danach den Launcher starten und ÜBERNEHMEN drücken (er erinnert daran).

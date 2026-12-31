@@ -234,6 +234,7 @@ string RosterSuffix()
 // roster [season]: lists the seasons (* = picked) or picks one for both games (profiles rebuild at the next start).
 int Roster(string? season)
 {
+    foreach (var problem in SteelBlades.Core.Legacy.UserRosters.Refresh(ws, settings.SourceFolder, log)) Console.WriteLine("! " + problem);
     var available = SteelBlades.Core.Legacy.LegacyImport.AvailableRosters(ws);
     if (season is not null)
     {
@@ -241,7 +242,9 @@ int Roster(string? season)
         SteelBlades.Core.Legacy.LegacyImport.SelectRoster(ws, season);
     }
     var picked = SteelBlades.Core.Legacy.LegacyImport.SelectedRoster(ws);
-    foreach (var r in available) Console.WriteLine($"{(r == picked ? "*" : " ")} {r}");
+    foreach (var r in available)
+        Console.WriteLine($"{(r == picked ? "*" : " ")} {r}" + (SteelBlades.Core.Legacy.UserRosters.Get(ws, r) is { } own
+            ? $"  [{own.Label}: {own.Players} players, {own.Matched} with Steel Blades pictures, looks {own.LooksSeason ?? "2003-04"}]" : ""));
     // self-check: the TDB writer gives NHL 2004's database back unchanged
     var db = File.ReadAllBytes(Path.Combine(ws.BaseDir, "db", "db.viv"));
     var tdb = SteelBlades.Core.Legacy.LegacyImport.TdbBytes(db, "nhl2004PC.tdb");
@@ -303,7 +306,10 @@ int Probe(GameProfile profile, int seconds, bool second = false)
             : ws.SavesDir(profile, test: true) + RosterSuffix() + (second ? "2" : ""));
     if (second) Environment.SetEnvironmentVariable("STEELBLADES_INSTANCE", "2");
     if (Environment.GetEnvironmentVariable("STEELBLADES_DOCUMENTS") is { Length: > 0 } testSaves)
+    {
         ExhibitionRoster.Refresh(testSaves, gameDir);
+        SteelBlades.Core.Legacy.UserRosters.PrepareExhibition(ws, profile, testSaves, log);
+    }
     // Network sockets of a test stay on 127.0.0.1: no port is opened and no firewall prompt appears.
     Environment.SetEnvironmentVariable("STEELBLADES_NET_LOOPBACK", "1");
     using var run = HiddenDesktopRun.Start(Path.Combine(gameDir, "nhl2004.exe"), gameDir);

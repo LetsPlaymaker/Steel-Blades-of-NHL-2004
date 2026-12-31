@@ -7,6 +7,8 @@ public enum SourceKind
     Disc2Iso,
     NoCdZip,
     CrackInstaller,
+    // A known nhl2004.exe that cannot be used (it still asks for the CD at start-up): reported, never built.
+    UnusableExe,
     RtPatchZip,
     SerialImage,
     // Optional: the successors on the same engine. Their pictures fill gaps in NHL 2004.
@@ -19,10 +21,17 @@ public enum SourceKind
     // NHL 2005: db.viv (October 2004).
     Nhl04RosterUpdate,
     Nhl05RosterUpdate,
+    // A known usable nhl2004.exe put into the folder as the file itself (not in a zip or installer).
+    LooseExe,
 }
 
 /// <summary>A game executable variant identified by its SHA-256.</summary>
-public sealed record ExeVariant(string Id, string Sha256, string Description, bool SafeDiscProtected);
+/// <param name="AsksForCd">Stops at start-up with "Please run the game from the CDROM" (tested 2026-12-31).</param>
+public sealed record ExeVariant(string Id, string Sha256, string Description, bool SafeDiscProtected, bool AsksForCd = false)
+{
+    /// <summary>A profile can be built with it.</summary>
+    public bool Usable => !SafeDiscProtected && !AsksForCd;
+}
 
 /// <summary>
 /// Hashes that identify input files; none of these files are shipped with Steel Blades.
@@ -46,9 +55,11 @@ public static class KnownFiles
 
     public static readonly ExeVariant NoCd104Deviance = new(
         "nocd-1.04-deviance", "13de3fecf3829b5f0edecd9c1805205d20f4c158ff39b338c68e86c3bcba01e7",
-        "v1.04 without SafeDisc (2004-01-07)", false);
+        "v1.04 (2004-01-07), still asks for the CD at start-up: not usable", false, AsksForCd: true);
 
     public static IReadOnlyList<ExeVariant> ExeVariants { get; } = [Retail10, NoCd104Dox, NoCd104Deviance];
+
+    public static ExeVariant? IdentifyExeById(string id) => ExeVariants.FirstOrDefault(v => v.Id == id);
 
     public static ExeVariant? IdentifyExe(string sha256) =>
         ExeVariants.FirstOrDefault(v => v.Sha256.Equals(sha256, StringComparison.OrdinalIgnoreCase));

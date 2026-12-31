@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.2 (2026-12-31)
+
+- **Own roster files** (NHL 04 Classic · Advanced → Rosters): community rosters such as NHL04 Rebuilt work. Put the
+  mod's folder with its `db.viv` (and its `NHL 2004 Exh.exh`, which holds the lineups) into `DISCS`; it is
+  listed under the folder's name, "(own roster)". Only the roster tables are taken: the game's tuning, your
+  rules and settings, team logos and jerseys stay Steel Blades'. Faces and photos are matched by player name;
+  players without a match get the default face.
+- **Fixed: crash at start when the game folder is long** (player report: the package unpacked into
+  Documents, a game folder of 125 characters). NHL 2004 builds the path of its archives in a 128-byte
+  buffer; longer paths now work (tested up to 190 characters).
+- The launcher also finds the nhl2004.exe of version 1.04 when it is put into `DISCS` as the file itself,
+  not only inside a .zip (player report: the launcher asked for an exe but only took a zip). The nhl2004.exe
+  1.0 from the disc, put there by mistake, is shown as rejected (SafeDisc) instead of being ignored.
+- One known nhl2004.exe of version 1.04 stops at start-up with "Please run the game from the CDROM"
+  (reported by a player, reproduced here). The launcher no longer lists it as found: it shows the file as
+  rejected, with that reason, and never builds a profile with it. A profile built with it before is rebuilt
+  with a usable executable, or the launcher says that none is there.
+- The launcher's texts describe Steel Blades as arcade hockey "in the spirit of the 8-bit classics"; the
+  fight camera option is called "8-bit style (framed side view)".
+
 ## 1.1.1 (2026-12-31)
 
 - The launcher, the README and `DISCS\README.txt` describe the needed executable only as NHL 2004 version

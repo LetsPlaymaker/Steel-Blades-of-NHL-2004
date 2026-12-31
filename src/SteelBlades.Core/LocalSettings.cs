@@ -15,7 +15,7 @@ public sealed class LocalSettings
     public const string DiscsFolder = "DISCS";
     public string Workspace { get; set; } = "work";
     public string? Serial { get; set; }
-    /// <summary>Preferred SafeDisc-free executable: "nocd-1.04-dox" or "nocd-1.04-deviance".</summary>
+    /// <summary>Preferred SafeDisc-free executable: "nocd-1.04-dox" (an unusable variant is never picked).</summary>
     public string PreferredExe { get; set; } = "nocd-1.04-dox";
 
     private static readonly JsonSerializerOptions Json = new()
