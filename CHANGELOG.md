@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-12-31)
+
+- The launcher, the README and `DISCS\README.txt` describe the needed executable only as NHL 2004 version
+  1.04 without copy protection, no longer by file names.
+- README: the download step no longer names the 1.0 package.
+
 ## 1.1 (2026-12-30)
 
 - **Picture upgrades** (launcher → Display): anti-aliasing (MSAA up to 8x, default 4x), anisotropic

@@ -20,7 +20,7 @@ own disc images; nothing from them leaves your computer.
 
 ## Getting started
 
-1. Download `Steel-Blades-of-NHL-2004-v1.0-windows-x64.zip` from the [Releases](../../releases)
+1. Download the latest `Steel-Blades-of-NHL-2004-v…-windows-x64.zip` from the [Releases](../../releases)
    page and unpack it into a folder you can write to (your Documents, not Program Files).
 2. Put your files into the **DISCS** folder (see [Your game files](#your-game-files)).
 3. Start **SteelBlades.exe**. The first page checks DISCS. Enter your serial number and press
@@ -41,7 +41,7 @@ their names, and are only read, never changed:
 |---|---|
 | NHL 2004 disc 1 as an ISO image | volume name `NHL 2004 DISC 1` |
 | NHL 2004 disc 2 as an ISO image | volume name `NHL 2004 DISC 2` |
-| NHL 2004 **version 1.04 without copy protection** | `NHL-2004_NoCD_Win_EN_For-version-104.zip` *or* `NHL-2004_Patch_Win_EN_Patch-104.exe` |
+| NHL 2004 **version 1.04 without copy protection** | `nhl2004.exe` of version 1.04 |
 
 You also need the game's **serial number** (20 characters, from the box or the manual).
 

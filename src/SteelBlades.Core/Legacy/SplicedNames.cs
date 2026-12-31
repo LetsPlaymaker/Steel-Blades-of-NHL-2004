@@ -4,7 +4,7 @@ namespace SteelBlades.Core.Legacy;
 /// Commentary names Jim Hughson never recorded, built from pieces of his recordings of other names (decided by
 /// the player 28.12.2026 after listening: one variant per name). NHL 06 (the last game with his voice) lacks the
 /// rookies of 2005-06: Crosby, Ovechkin, Phaneuf, Vanek, Prucha; and of 2006-07: Bourque, Coburn, Getzlaf,
-/// Giordano, Parise, Penner, Suter, Weber, Wideman (second round, the player's picks of work\scratch\names\hoeren2)
+/// Giordano, Parise, Penner, Suter, Weber, Wideman (second round, the player's picks of the listening round)
 /// and 43 more (rounds 3 and 4, hoeren3 / hoeren4). A piece with EndMs -1 runs to the end of the take.
 ///
 /// Each piece: a take of a name in the bank (NHL 2004's, or an NHL 06 name <see cref="CommentaryImport"/> added),
@@ -38,7 +38,7 @@ public static class SplicedNames
         new(9739, "Weber", [new(955, 0, 0, 330), new(506, 0, 270)]),                        // Webb + ber (Gerber)
         new(6414, "Wideman", [new(854, 0, 0, 295), new(5820, 0, 245)]),                     // Wi (Wiseman) + dman (Rodman)
         // 2006-07, rounds 3 and 4 (28.12.2026): same-sounding recordings (Dallman = Dahlman, Perrault = Perreault,
-        // Regier = Regehr, Janssen = Jansson) and pieces cut by work\scratch\names\autosplice.py; the player kept these.
+        // Regier = Regehr, Janssen = Jansson) and pieces cut automatically (a Python prototype); the player kept these.
         new(9767, "Bernier", [new(7956, 0, 0, 220), new(87, 0, 340)]),  // bernier-b
         new(6313, "Bieksa", [new(3106, 0, 0, 320), new(5933, 0, 170)]),  // bieksa-a
         new(6320, "Campoli", [new(1285, 0, 0, 220), new(3753, 0, 0)]),  // campoli-b

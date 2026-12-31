@@ -5,9 +5,7 @@ Steel Blades contains no game files. The launcher builds the game from these fil
 
   1. NHL 2004 disc 1 as an ISO image   (volume name "NHL 2004 DISC 1")
   2. NHL 2004 disc 2 as an ISO image   (volume name "NHL 2004 DISC 2")
-  3. NHL 2004 version 1.04 without copy protection, one of:
-       NHL-2004_NoCD_Win_EN_For-version-104.zip
-       NHL-2004_Patch_Win_EN_Patch-104.exe
+  3. NHL 2004 version 1.04 without copy protection (nhl2004.exe of version 1.04)
 
 The files are recognised by their content, not by their names. They are only read, never changed.
 You also need the game's serial number (20 characters, from the box or the manual).
@@ -53,9 +51,7 @@ Steel Blades bringt keine Spieldateien mit. Der Launcher baut das Spiel aus dies
 
   1. NHL 2004 Disc 1 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 1")
   2. NHL 2004 Disc 2 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 2")
-  3. NHL 2004 Version 1.04 ohne Kopierschutz, eine davon:
-       NHL-2004_NoCD_Win_EN_For-version-104.zip
-       NHL-2004_Patch_Win_EN_Patch-104.exe
+  3. NHL 2004 Version 1.04 ohne Kopierschutz (nhl2004.exe der Version 1.04)
 
 Die Dateien werden am Inhalt erkannt, nicht am Namen. Sie werden nur gelesen, nie verändert.
 Dazu brauchst du die Seriennummer des Spiels (20 Zeichen, aus Verpackung oder Handbuch).

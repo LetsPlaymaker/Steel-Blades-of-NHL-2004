@@ -71,7 +71,7 @@ public sealed class SourceInventory
         }
         if (inv.Get(SourceKind.Disc1Iso) is null) inv.Problems.Add("Disc 1 ISO not found.");
         if (inv.Get(SourceKind.Disc2Iso) is null) inv.Problems.Add("Disc 2 ISO not found.");
-        if (!inv.HasModernExe) inv.Problems.Add("No SafeDisc-free v1.04 executable found (NoCD zip or Patch 1.04 installer).");
+        if (!inv.HasModernExe) inv.Problems.Add("No SafeDisc-free v1.04 nhl2004.exe found.");
         return inv;
     }
 

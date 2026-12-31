@@ -18,7 +18,7 @@ Steel Blades game mode is built into the game. Addresses are in `nhl2004.exe` ve
 EA's installer needs Internet Explorer 6, Flash and SafeDisc. Instead, the launcher reads
 `en-us_filelist.txt` on disc 1 (all 148 files of a full install), copies them out of the ISO images,
 and unpacks the menu archive `fe.viv` itself (9419 files), as EA's last setup step did. The
-executable comes from the 1.04 NoCD release (the retail one is SafeDisc 2, which does not run any
+executable is a version 1.04 `nhl2004.exe` without copy protection (the retail one is SafeDisc 2, which does not run any
 more).
 
 Two profiles, `classic` and `steelblades`, are hard links to the base plus a few overlay files
