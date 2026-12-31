@@ -4,6 +4,8 @@
 
 - The launcher, the README and `DISCS\README.txt` describe the needed executable only as NHL 2004 version
   1.04 without copy protection, no longer by file names.
+- README and `DISCS\README.txt` explain why the discs alone are not enough (SafeDisc) and that this
+  project does not include, link to or help find such an executable.
 - README: the download step no longer names the 1.0 package.
 
 ## 1.1 (2026-12-30)

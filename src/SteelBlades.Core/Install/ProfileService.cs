@@ -26,8 +26,8 @@ public static class ProfileService
         if (inv.Get(SourceKind.CrackInstaller) is { } inst) candidates.Add(() => ExeExtractor.TryExtractFromCrackInstaller(inst.Path));
         var exes = candidates.Select(c => c()).OfType<ExtractedExe>().ToList();
         return exes.FirstOrDefault(e => e.Variant.Id == settings.PreferredExe) ?? exes.FirstOrDefault()
-            ?? throw new InvalidOperationException(UiText.T("Keine NHL-2004-EXE 1.04 ohne Kopierschutz in DISCS gefunden (NoCD-Zip oder 1.04-Installer).",
-                "No copy-protection-free NHL 2004 1.04 executable found in DISCS (NoCD zip or 1.04 installer)."));
+            ?? throw new InvalidOperationException(UiText.T("Keine nhl2004.exe der Version 1.04 ohne Kopierschutz in DISCS gefunden (siehe README).",
+                "No nhl2004.exe of version 1.04 without copy protection found in DISCS (see README)."));
     }
 
     public static ProfileState Check(Workspace ws, GameProfile profile, string? sourceFolder = null)

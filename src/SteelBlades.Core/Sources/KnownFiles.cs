@@ -25,8 +25,7 @@ public enum SourceKind
 public sealed record ExeVariant(string Id, string Sha256, string Description, bool SafeDiscProtected);
 
 /// <summary>
-/// Hashes of files from the myabandonware.com NHL 2004 page, as scanned on 2026-12-23.
-/// These identify inputs; none of these files are shipped with Steel Blades.
+/// Hashes that identify input files; none of these files are shipped with Steel Blades.
 /// </summary>
 public static class KnownFiles
 {
@@ -43,11 +42,11 @@ public static class KnownFiles
 
     public static readonly ExeVariant NoCd104Dox = new(
         "nocd-1.04-dox", "ad03cc2613c60018358f66c49fa8a663d8f3645fd06818491fabd5d53c751039",
-        "v1.04 without SafeDisc, from 'NoCD For version 1.04' zip (2004-01-13)", false);
+        "v1.04 without SafeDisc (2004-01-13)", false);
 
     public static readonly ExeVariant NoCd104Deviance = new(
         "nocd-1.04-deviance", "13de3fecf3829b5f0edecd9c1805205d20f4c158ff39b338c68e86c3bcba01e7",
-        "v1.04 without SafeDisc, embedded in 'Patch 1.04' installer (2004-01-07)", false);
+        "v1.04 without SafeDisc (2004-01-07)", false);
 
     public static IReadOnlyList<ExeVariant> ExeVariants { get; } = [Retail10, NoCd104Dox, NoCd104Deviance];
 

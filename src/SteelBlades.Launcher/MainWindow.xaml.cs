@@ -946,7 +946,7 @@ public partial class MainWindow : Window
         var exe = inv?.Get(SourceKind.NoCdZip) ?? inv?.Get(SourceKind.CrackInstaller);
         Need(exe is not null, L("NHL 2004 Version 1.04 ohne Kopierschutz", "NHL 2004 version 1.04 without copy protection"),
             exe is not null ? Path.GetFileName(exe.Path)
-                : L("nhl2004.exe der Version 1.04", "nhl2004.exe of version 1.04"));
+                : L("nhl2004.exe, Version 1.04 (siehe README)", "nhl2004.exe, version 1.04 (see README)"));
         // Optional: NHL 2005, NHL 06 and NHL 07 (same engine) add player photos, jerseys and their rosters.
         var optional = (Brush)FindResource("Muted");
         void Optional(SourceKind kind, string text, string de, string en) => lines.Add(

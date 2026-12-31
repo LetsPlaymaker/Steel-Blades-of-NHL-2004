@@ -7,6 +7,10 @@ Steel Blades contains no game files. The launcher builds the game from these fil
   2. NHL 2004 disc 2 as an ISO image   (volume name "NHL 2004 DISC 2")
   3. NHL 2004 version 1.04 without copy protection (nhl2004.exe of version 1.04)
 
+NHL 2004 version 1.04 (nhl2004.exe): The original disc version uses SafeDisc, which Windows 10
+and 11 no longer support, so the discs alone are not enough. The launcher needs a version 1.04
+executable that runs without it. This project does not include, link to or help find one.
+
 The files are recognised by their content, not by their names. They are only read, never changed.
 You also need the game's serial number (20 characters, from the box or the manual).
 
@@ -52,6 +56,11 @@ Steel Blades bringt keine Spieldateien mit. Der Launcher baut das Spiel aus dies
   1. NHL 2004 Disc 1 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 1")
   2. NHL 2004 Disc 2 als ISO-Abbild   (Datenträgername "NHL 2004 DISC 2")
   3. NHL 2004 Version 1.04 ohne Kopierschutz (nhl2004.exe der Version 1.04)
+
+NHL 2004 Version 1.04 (nhl2004.exe): Die Original-Version von der Disc nutzt SafeDisc, das
+Windows 10 und 11 nicht mehr unterstützen. Die Discs allein reichen deshalb nicht. Der Launcher
+braucht eine EXE der Version 1.04, die ohne SafeDisc läuft. Dieses Projekt enthält keine solche
+Datei, verlinkt keine und hilft nicht bei der Suche danach.
 
 Die Dateien werden am Inhalt erkannt, nicht am Namen. Sie werden nur gelesen, nie verändert.
 Dazu brauchst du die Seriennummer des Spiels (20 Zeichen, aus Verpackung oder Handbuch).

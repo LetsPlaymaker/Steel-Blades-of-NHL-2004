@@ -20,7 +20,7 @@ own disc images; nothing from them leaves your computer.
 
 ## Getting started
 
-1. Download the latest `Steel-Blades-of-NHL-2004-v…-windows-x64.zip` from the [Releases](../../releases)
+1. Download `Steel-Blades-of-NHL-2004-v1.1.1-windows-x64.zip` from the [Releases](../../releases)
    page and unpack it into a folder you can write to (your Documents, not Program Files).
 2. Put your files into the **DISCS** folder (see [Your game files](#your-game-files)).
 3. Start **SteelBlades.exe**. The first page checks DISCS. Enter your serial number and press
@@ -45,8 +45,9 @@ their names, and are only read, never changed:
 
 You also need the game's **serial number** (20 characters, from the box or the manual).
 
-Why a version 1.04 executable without copy protection: the retail `nhl2004.exe` is protected with
-SafeDisc 2, whose driver does not run on Windows 10 or 11 any more.
+**NHL 2004 version 1.04 (`nhl2004.exe`)**: The original disc version uses SafeDisc, which Windows 10
+and 11 no longer support, so the discs alone are not enough. The launcher needs a version 1.04
+executable that runs without it. This project does not include, link to or help find one.
 
 ### Optional: NHL 2005, NHL 06 and NHL 07
 
