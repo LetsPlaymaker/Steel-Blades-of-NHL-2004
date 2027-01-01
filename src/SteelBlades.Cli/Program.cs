@@ -288,6 +288,13 @@ int Probe(GameProfile profile, int seconds, bool second = false)
         display.Fullscreen = !(parts.Length > 1 && parts[1] == "window");
         Console.WriteLine($"test display {display.Width}x{display.Height}, {(display.Fullscreen ? "fullscreen" : "window")}");
     }
+    // STEELBLADES_PROBE_SKIPINTROS=0|1: the launcher's "Skip intros" for this test only.
+    var probeSkip = Environment.GetEnvironmentVariable("STEELBLADES_PROBE_SKIPINTROS");
+    if (probeSkip is "0" or "1")
+    {
+        display.SkipIntros = probeSkip == "1";
+        Console.WriteLine($"test skip intros {(display.SkipIntros ? "on" : "off")}");
+    }
     display.WriteIni(gameDir);
     GameRegistry.Apply(gameDir, settings.Serial);
     Directory.CreateDirectory(ws.LogsDir);

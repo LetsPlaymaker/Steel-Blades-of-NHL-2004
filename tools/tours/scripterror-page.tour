@@ -1,0 +1,5 @@
+# One unhandled, delayed script error in the menu frame (page timer). Counter-test of the safety net.
+wait 50
+js setTimeout(function(){ window.onerror = null; sbProvokedPageError(); }, 10); 'page error armed'
+wait 4
+js 'menu alive'

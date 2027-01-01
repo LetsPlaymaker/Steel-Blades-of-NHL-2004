@@ -719,6 +719,17 @@ void FrontendApplyZoom(int percent)
             state->url = u;
             state->percent = percent;
         }
+        IDispatch* page = nullptr;
+        if (SUCCEEDED(state->browser->get_Document(&page)) && page)
+        {
+            IHTMLDocument2* doc = nullptr;
+            if (SUCCEEDED(page->QueryInterface(IID_IHTMLDocument2, reinterpret_cast<void**>(&doc))) && doc)
+            {
+                LogMenuEngine(doc);
+                doc->Release();
+            }
+            page->Release();
+        }
     }
 }
 

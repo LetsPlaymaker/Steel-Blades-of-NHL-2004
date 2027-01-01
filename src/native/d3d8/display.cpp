@@ -95,6 +95,20 @@ SIZE WantedClient(HWND hwnd)
 
 void ComputeContent(int cw, int ch)
 {
+    // Test (STEELBLADES_TEST_ZOOMSCREEN=<width>x<height>): the menu zoom of a screen larger than this
+    // PC's (3840x2160 -> 360 %); the menu is then cut off at the window's edges.
+    static int testW = -1, testH = 0;
+    if (testW < 0)
+    {
+        char v[32] = {};
+        testW = 0;
+        if (GetEnvironmentVariableA("STEELBLADES_TEST_ZOOMSCREEN", v, sizeof v) && sscanf_s(v, "%dx%d", &testW, &testH) != 2) testW = 0;
+    }
+    if (testW > 0 && testH > 0)
+    {
+        cw = testW;
+        ch = testH;
+    }
     // Largest whole-percent zoom at which 800x600 fits.
     int zoom = (std::min)(cw * 100 / 800, ch * 100 / 600);
     if (zoom < 10) zoom = 10;

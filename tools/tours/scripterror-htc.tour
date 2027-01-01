@@ -1,0 +1,5 @@
+# One unhandled, delayed script error inside EAHTML_button.htc (btn1 of the main menu, clicked without a function).
+wait 50
+top setTimeout(function(){ window.onerror = null; var b = document.all.btn1; b.setFunction(null); b.click(); }, 10); 'htc error armed'
+wait 4
+top 'top alive'

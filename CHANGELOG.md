@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.3 (2027-01-01)
+
+- **Menu buttons and the left navigation no longer depend on the exact page structure** (player report:
+  script error in `eahtml_button.htc`, line 301, and a main menu that no longer responded). Both found
+  their parts by position among the page's nodes; they now find them by tag, table cell and id.
+- **Script errors are now written to the log** (`steelblades-d3d8.log`: `script error: <file> line <n>
+  char <n>: <message>`) instead of opening a window that blocks the game. The menu's scripts keep
+  running, as with "Yes" in that window. The same error is logged three times and after that only counted.
+- **More about the system at the top of the log**, for reports: launcher version, Windows version and
+  build, display scaling, the script engine and `mshtml.dll` the menu loaded (version and path), the
+  page's document mode, and the Internet Explorer registry settings that change how the menu runs
+  (`JScriptReplacement`, `FEATURE_BROWSER_EMULATION` and `FEATURE_ENABLE_PERSISTENCE` for `nhl2004.exe`,
+  in HKCU and HKLM). These are only read; Steel Blades never writes there.
+
 ## 1.1.2 (2026-12-31)
 
 - **Own roster files** (NHL 04 Classic · Advanced → Rosters): community rosters such as NHL04 Rebuilt work. Put the

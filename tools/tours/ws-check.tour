@@ -1,0 +1,14 @@
+# Main menu and the way into a match, for tools/scripts/wsinject.py (a whitespace text node in front of the
+# parts that EAHTML_button.htc and left_nav.htc find by position). Script errors go into the log.
+wait 50
+top typeof document.all.btn1.setText + ' ' + document.all.btn1.offsetWidth
+top document.all.btn1.setText('SB TEST'); document.all.btn1.disable(); document.all.btn1.enable(); 'button methods ok'
+nav 1001
+click 380 157
+click 500 488
+wait 10
+top 'left nav ' + document.all.left_nav.offsetWidth
+click 740 525
+wait 6
+click 740 525
+wait 6

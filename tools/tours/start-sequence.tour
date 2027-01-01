@@ -1,0 +1,7 @@
+# Start sequence without any input (intro movie, license, title) up to the main menu.
+# Script errors of the menu go into the log ("script error: ..."); the last step provokes one
+# on purpose (without EA's window.onerror, which hides errors once System.js has run) to check
+wait 50
+js window.onerror = null; setTimeout("sbProvokedTestError()", 10); 'provoked'
+wait 3
+js 'menu alive'

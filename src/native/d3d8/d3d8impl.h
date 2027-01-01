@@ -111,6 +111,9 @@ void TestPadSet(const char* spec);
 void TestPadScript(const char* file);
 void InstallCrashLog();
 void InstallScriptLifetime();
+void LogEnvironment();  // envlog.cpp: launcher, Windows build, scaling, Wine
+void LogMenuEngine(struct IHTMLDocument2* doc);  // envlog.cpp: script engine and document mode, once
+void InstallScriptErrorLog();  // scripterrors.cpp: menu script errors go into the log, no dialog
 void InstallTextCodePage();
 void InstallHtmlTextSpacing();
 int FrontendZoom();

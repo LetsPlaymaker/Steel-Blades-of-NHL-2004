@@ -33,8 +33,12 @@ public sealed class HiddenDesktopRun : IDisposable
         if (desk == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(), "CreateDesktop failed");
         var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>(), lpDesktop = @"WinSta0\" + name };
         var cmd = $"\"{exePath}\" {arguments}".TrimEnd();
+        // Below normal, so a test never slows what the user is doing. STEELBLADES_TEST_PRIORITY=normal is for a
+        // machine that other work keeps at full load (the user allowed it): below normal the game then gets
+        // so little time that its audio start times out and the window counts as hung.
+        uint priority = Environment.GetEnvironmentVariable("STEELBLADES_TEST_PRIORITY") == "normal" ? 0x20u : BELOW_NORMAL_PRIORITY_CLASS;
         if (!CreateProcessW(null, cmd, IntPtr.Zero, IntPtr.Zero, false,
-                BELOW_NORMAL_PRIORITY_CLASS | CREATE_UNICODE_ENVIRONMENT, IntPtr.Zero, workingDir, ref si, out var pi))
+                priority | CREATE_UNICODE_ENVIRONMENT, IntPtr.Zero, workingDir, ref si, out var pi))
         {
             var err = Marshal.GetLastWin32Error();
             CloseDesktop(desk);

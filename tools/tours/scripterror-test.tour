@@ -1,0 +1,16 @@
+# Script errors like real ones: unhandled and delayed, raised by the page's own timers and from an .htc.
+# With Steel Blades' d3d8.dll no "Script Error" window may appear (the probe lists the windows at the end);
+# each error is in the log with file, line, character and message; the same error repeated 20 times
+# is logged three times plus one "repeated 10 times" line.
+# 1) page timer: a function that does not exist, called from setTimeout in the menu frame
+# 2) .htc: the main menu's button btn1 (EAHTML_button.htc) gets no click function, then is clicked
+# 3) the same error 20 times from 20 timers (an error ends a setInterval in this browser)
+wait 50
+js setTimeout(function(){ window.onerror = null; sbProvokedPageError(); }, 10); 'page error armed'
+wait 4
+top setTimeout(function(){ window.onerror = null; var b = document.all.btn1; b.setFunction(null); b.click(); }, 10); 'htc error armed'
+wait 4
+js window.sbN = 0; for (var i = 0; i < 20; i++) setTimeout(function(){ window.sbN++; window.onerror = null; sbRepeatedError(); }, 50 + 50 * i); 'repeat armed'
+wait 5
+js 'menu alive ' + window.sbN
+top 'top alive'

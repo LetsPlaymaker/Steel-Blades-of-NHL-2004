@@ -119,6 +119,10 @@ public sealed class GameSettings
         var i = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
         sb.AppendLine("; Written by the Steel Blades launcher before every start; change the settings there.");
+        // For the log of d3d8.dll (envlog.cpp): which launcher started the game.
+        var entry = System.Reflection.Assembly.GetEntryAssembly()?.GetName();
+        sb.AppendLine("[about]");
+        sb.AppendLine(i, $"launcher={entry?.Name} {entry?.Version}");
         sb.AppendLine("[display]");
         sb.AppendLine(i, $"fullscreen={(Fullscreen ? 1 : 0)}");
         sb.AppendLine(i, $"width={Math.Max(0, Width)}");

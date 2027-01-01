@@ -73,6 +73,27 @@ Direct3D 9Ex:
   "View Rosters" used the dynasty manager outside a dynasty; dead online ticker requests; NHL 2003
   image paths; the date in Season Central; the European leagues' titles; empty layers over the music
   player's buttons (today's engine does not click through them).
+- **Parts by id, not by position:** `EAHTML_button.htc` (main menu buttons, profile card) and
+  `left_nav.htc` (left navigation) looked their parts up with `childNodes(n)`, which only fits the node
+  list of the Internet Explorer engine EA built for (the left navigation even counts the text nodes
+  between an item's pictures: `[0]`, `[2]`, `[4]`, `[6]`). One text node more stops the script (player
+  report: `eahtml_button.htc` line 301, menu dead). The button now finds its parts by tag and table cell
+  (`sbFindParts`), the left navigation by element id (`sbKid`, `sbSub`). `tools/scripts/wsinject.py`
+  puts such text nodes into a profile's copy to show both cases (`tools/tours/ws-check.tour`).
+- **Line numbers in script errors:** they are those of the profile's files. `left_nav.htc` has EA's
+  line numbers (the fix is on existing lines). `eahtml_button.htc` has 317 lines instead of EA's 313:
+  EA 1–82 are unchanged, 83–89 are 93–99 (ten lines of `sbFindParts` before them), 90–94 became line
+  100, 95–299 are 101–305, 300–302 became line 306, 303–313 are 307–317. EA's line 301 of the player
+  report is line 306 now; EA's line 244 is line 250.
+- **Script errors** go into the log (`script error: <file> line <n> char <n>: <message>`) and not into
+  Internet Explorer's "Script Error" window, which took the focus from the game. The host object's
+  `IOleCommandTarget` answers `OLECMDID_SHOWSCRIPTERROR` itself; Internet Explorer asks for that
+  interface through several of the host's other interfaces, so every interface table of the host is
+  wrapped (`scripterrors.cpp`).
+- **Start of the log** (`envlog.cpp`): launcher version, Windows build, scaling, then `ie registry:`
+  lines (`JScriptReplacement`, `FEATURE_BROWSER_EMULATION`, `FEATURE_ENABLE_PERSISTENCE` for the exe and
+  `*`; HKCU and HKLM, plain and policy key, 32- and 64-bit view; read only) and, once the menu runs, a
+  `menu:` line with the loaded script engine and `mshtml.dll` (version, path) and the document mode.
 - **Code fixes:** loading a season could hang forever in a random-team loop with no valid team
   (0x478A85, rewritten to choose among valid teams); the SM-liiga menu crashed on text ids beyond the
   end of the text table (0x42DD28/37/46); Scoring Leaders in a season read the playoff statistics
@@ -123,4 +144,6 @@ the hooks.
 `STEELBLADES_TEST=menutour` and a tour file: menu navigation, clicks, script calls, a scripted test
 pad and screenshots. Tours in `tools/tours` cover the menus, seasons, a full dynasty year, the
 gamepads, the camera turn, the shot arrow and the fights. The log `steelblades-d3d8.log` lists fps,
-slow frames, crashes (module, registers, stack) and every hook's decisions.
+slow frames, crashes (module, registers, stack) and every hook's decisions. The game runs
+at below-normal priority; on a machine that other work keeps at full load set
+`STEELBLADES_TEST_PRIORITY=normal`, or the audio start times out and the window counts as hung.

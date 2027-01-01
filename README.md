@@ -20,7 +20,7 @@ own disc images; nothing from them leaves your computer.
 
 ## Getting started
 
-1. Download `Steel-Blades-of-NHL-2004-v1.1.2-windows-x64.zip` from the [Releases](../../releases)
+1. Download `Steel-Blades-of-NHL-2004-v1.1.3-windows-x64.zip` from the [Releases](../../releases)
    page and unpack it into a folder you can write to (your Documents, not Program Files).
 2. Put your files into the **DISCS** folder (see [Your game files](#your-game-files)).
 3. Start **SteelBlades.exe**. The first page checks DISCS. Enter your serial number and press
@@ -118,7 +118,7 @@ Please open an issue on the [Issues](../../issues/new/choose) page and attach th
 session: press **Log** on the launcher's settings page (it opens the log of the game you played last),
 or take `steelblades-d3d8.log` from `work\profiles\classic\game\` (NHL 04 Classic) or
 `work\profiles\steelblades\game\` (Steel Blades). If the game crashed, the log ends with `crash:` lines
-that show where. Also tell us what you did just before, your Windows version, graphics card and
+that show where. Errors of the menu's scripts are in it as `script error:` lines. Also tell us what you did just before, your Windows version, graphics card and
 screen resolution, and which pad you use.
 
 ## How it works
@@ -145,7 +145,7 @@ You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download) and V
 ```bash
 git clone https://github.com/LetsPlaymaker/Steel-Blades-of-NHL-2004.git
 cd Steel-Blades-of-NHL-2004
-bash tools/release/make-release.sh 1.1.2    # Git Bash: builds d3d8.dll and the launcher package
+bash tools/release/make-release.sh 1.1.3    # Git Bash: builds d3d8.dll and the launcher package
 ```
 
 The package lands in `release/`. For development: `src/native/d3d8/build.cmd` builds the renderer

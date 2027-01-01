@@ -362,6 +362,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
         }
         g_log = _fsopen(path, "w", _SH_DENYWR);
         Log("Steel Blades d3d8 (Direct3D 8 on Direct3D 9Ex), %s", test ? "test run" : "player session");
+        LogEnvironment();
         InstallCrashLog();
         InstallTestMute();
         InstallSoundLog();  // after InstallTestMute: wraps its DirectSoundCreate hook
@@ -378,6 +379,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
         InstallGamepad(inst);  // before InstallAutoKey: both wrap DirectInputCreateA
         InstallAutoKey();
         InstallScriptLifetime();
+        InstallScriptErrorLog();
         InstallTextCodePage();
         InstallFrontendTools(inst);
         InstallRegistryGuard(inst);

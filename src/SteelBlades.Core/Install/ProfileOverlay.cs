@@ -84,7 +84,7 @@ public static class ProfileOverlay
                 yield return new OverlayFile(Path.Combine(VoiceFolder, $"voice{id}.wav"), File.ReadAllBytes(AppFiles.Voice(id)), $"steelblades:voice{id}");
     }
 
-    private sealed record Edit(string Old, string New, bool All = false);
+    private sealed record Edit(string Old, string New, bool All = false, bool Regex = false);
 
     /// <summary>
     /// Steel Blades only. The side view and its turn at each period start (d3d8.dll, camera.cpp)
@@ -370,14 +370,73 @@ public static class ProfileOverlay
             new("System.GUI.setToolTip(nhlMsg('HELP_DISPLAY_GAMERES'))",
                 "System.GUI.setToolTip('Steel Blades shows matches at the resolution chosen in its launcher (Settings).')"),
         ]),
+        // The main menu's buttons (and the profile card's) found their parts by child position:
+        // document.body.childNodes(0) had to be the <span>, its childNodes(0) the table, and so on. If
+        // the browser keeps the line break before the <span> as a text node, the first child is that
+        // text node and line 301 (oBtn.childNodes(0)) stops the button script; the menu no longer
+        // responds (player report 31.12.2026, 1.1.2 at 3840x2160). The parts are now looked up by tag and
+        // table cell, the same elements in every case. Same lookup in DoInit.
+        new(@"fe\COMMON\htc\button\EAHTML_button.htc",
+        [
+            new(" var root = System.getInstallFolder();\r\n",
+                " var root = System.getInstallFolder();\r\n" +
+                "\r\n" +
+                "// Steel Blades: the button's parts by tag and table cell, not by child position.\r\n" +
+                "function sbFindParts(){\r\n" +
+                "    oBtn      = document.body.getElementsByTagName(\"SPAN\")[0];\r\n" +
+                "    oBtnFrame = oBtn.getElementsByTagName(\"TABLE\")[0];\r\n" +
+                "    var cells = oBtnFrame.rows[0].cells;\r\n" +
+                "    oBtnLeft  = cells[0].getElementsByTagName(\"IMG\")[0];\r\n" +
+                "    oBtnRight = cells[2].getElementsByTagName(\"IMG\")[0];\r\n" +
+                "    oBtnBody  = cells[1];\r\n" +
+                "};\r\n"),
+            new("    oBtn\t\t\t      = document.body.childNodes(0);\r\n" +
+                "    oBtnFrame\t\t\t  = oBtn.childNodes(0);\r\n" +
+                "    oBtnLeft        = oBtnFrame.childNodes(0).childNodes(0).childNodes(0).childNodes(0);\r\n" +
+                "    oBtnRight       = oBtnFrame.childNodes(0).childNodes(0).childNodes(2).childNodes(0);\r\n" +
+                "    oBtnBody        = oBtnFrame.childNodes(0).childNodes(0).childNodes(1);\r\n",
+                "    sbFindParts();\r\n"),
+            new("  \toBtn\t\t\t      = document.body.childNodes(0);\r\n" +
+                "    oBtnFrame\t\t\t  = oBtn.childNodes(0);\r\n" +
+                "  oBtnBody        = oBtnFrame.childNodes(0).childNodes(0).childNodes(1);\r\n",
+                "  sbFindParts();\r\n"),
+        ]),
+        // The left navigation (main menu and every hub screen) found its parts by child position too, and
+        // it counted on the text nodes Internet Explorer keeps between the pictures and texts of an item:
+        // childNodes[0], [2], [4], [6]. With one node more or less the menu stops in Reset() and the
+        // screen never finishes loading (shown with tools/scripts/wsinject.py leftnav-old). Every part
+        // has an id, so sbKid(node, position) returns the part EA's code means at that position by id,
+        // and sbSub(item) the item's sub menu. All on existing lines: the line numbers stay EA's.
+        new(@"fe\COMMON\htc\left_nav\left_nav.htc",
+        [
+            new("bod.childNodes[start]", "docAll[\"nav_item_\" + (start / 2)]"),
+            new(@"\b(\w+)\.nextSibling\b", "sbSub($1)", Regex: true),
+            new(@"(sbSub\(\w+\))\.childNodes\[(\w+)\]\.childNodes\[(\w+)\]", "sbKid(sbKid($1, $2), $3)", Regex: true),
+            new(@"(sbSub\(\w+\)|\b\w+)\.childNodes\[(\w+)\]", "sbKid($1, $2)", Regex: true),
+            new("\t\t\tfunction clear()",
+                "\t\t\tfunction sbSub(node) { return docAll[node.id + \"_sub\"]; }; " +
+                "function sbKid(node, at) { var id = node.id; " +
+                "if (/_btn$/.test(id)) return docAll[id + (at == 0 ? \"_img\" : \"_txt\")]; " +
+                "if (/_sub$/.test(id)) return docAll[at == 0 ? id + \"_bg\" : id + \"_\" + (at - 2) + \"_btn\"]; " +
+                "return docAll[id + (at == 0 ? \"_bg\" : at == 2 ? \"_fgTxt\" : at == 4 ? \"_bgTxt\" : \"_arw\")]; }; function clear()"),
+        ]),
     ];
 
     private static OverlayFile Patch(Workspace ws, string path, Edit[] edits)
     {
         var original = Path.Combine(ws.BaseDir, path);
         var text = Encoding.Latin1.GetString(File.ReadAllBytes(original));
-        foreach (var (old, @new, all) in edits)
+        foreach (var (old, @new, all, regex) in edits)
         {
+            if (regex)
+            {
+                // Every match, left to right; the pattern must fit at least once.
+                var replaced = System.Text.RegularExpressions.Regex.Replace(text, old, @new);
+                if (replaced == text)
+                    throw new InvalidOperationException($"Front-end fix for '{path}' does not fit the base files: pattern '{old}' not found.");
+                text = replaced;
+                continue;
+            }
             if (all)
             {
                 if (text.IndexOf(old, StringComparison.OrdinalIgnoreCase) < 0)
